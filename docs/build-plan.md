@@ -15,7 +15,7 @@
 | 단계 | 브랜치 | 내용 | 비용 발생 |
 | --- | --- | --- | --- |
 | 1 | `feature/bootstrap-state` | Terraform 상태 저장소 | 거의 없음 |
-| 2 | `feature/foundation-oidc` | GitHub OIDC, Terraform 역할 | 없음 |
+| 2 | `feature/foundation-oidc` | GitHub OIDC, Terraform plan 역할 | 없음 |
 | 3 | `feature/frontend-cloudfront` | 프론트 정적 배포, 프론트 CI/CD | 사용량만큼 (소액) |
 | 4 | `feature/foundation-network` | 네트워크, ECR, 콘텐츠 S3, Secrets | NAT 고정비 시작 |
 | 5 | `feature/runtime-eks-rds` | EKS, RDS, 보안 그룹, 파드 권한 | EKS·RDS 비용 시작 |
@@ -63,13 +63,14 @@ flowchart LR
 브랜치 `feature/foundation-oidc`
 
 **인프라**
-- [ ] `foundation/backend.tf`: state 위치 `prod/foundation`, S3 네이티브 잠금(`use_lockfile`)
-- [ ] `foundation/versions.tf`, `variables.tf`, `outputs.tf`: 공급자 버전, `env`, 공통 태그
-- [ ] `foundation/github_oidc.tf`: 기존 GitHub OIDC 공급자 조회, 신규 생성 없음 ([D-013](decisions/D-013-shared-aws-account.md))
-- [ ] `awsome-tf-plan`(PR, 읽기), `awsome-tf-apply`(develop, 변경) 역할
+- [x] `foundation/backend.tf`: state 위치 `prod/foundation`, S3 네이티브 잠금(`use_lockfile`)
+- [x] `foundation/versions.tf`, `variables.tf`, `outputs.tf`: 공급자 버전, `env`, 공통 태그
+- [x] `foundation/github_oidc.tf`: 기존 GitHub OIDC 공급자 조회, 신규 생성 없음 ([D-013](decisions/D-013-shared-aws-account.md))
+- [x] `awsome-prod-tf-plan`(PR, 읽기) 역할. `awsome-prod-tf-apply`는 자동 apply를 도입하는 9단계에서 생성
+- [x] 진행 기록: [build-log/02-foundation-oidc.md](build-log/02-foundation-oidc.md)
 
 **완료 확인**
-- [ ] IAM 콘솔에서 OIDC 공급자, 역할 신뢰 조건(저장소·브랜치) 확인
+- [x] 역할 신뢰 조건(저장소·PR), 허용·거부 권한 확인 (AWS CLI)
 
 ## 3단계. frontend: 정적 배포와 프론트 CI/CD
 
@@ -114,7 +115,7 @@ flowchart LR
 - [ ] `ecr.tf`: `api`, `rag-lambda` 저장소
 - [ ] `s3_content.tf`: 콘텐츠·로그 버킷 (`raw/` 이벤트 대상)
 - [ ] `secrets.tf`: DB, JWT, OpenAI 키, 오리진 헤더 비밀값 그릇
-- [ ] `github_oidc.tf`: `awsome-backend-ci` 역할 추가 (ECR 푸시)
+- [ ] `github_oidc.tf`: `awsome-prod-backend-ci` 역할 추가 (ECR 푸시)
 - [ ] 비밀값 실제 값은 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
 
 **완료 확인**
@@ -177,7 +178,7 @@ flowchart LR
 
 **인프라**
 - [ ] `runtime/lambda_rag.tf`: 함수, 프라이빗 앱 서브넷 ENI, S3 `raw/` 트리거, `image_uri` `ignore_changes`
-- [ ] `awsome-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
+- [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
 
 **완료 확인**
 - [ ] 학습 자료 업로드 → Lambda 실행 → RDS 벡터 저장
@@ -187,6 +188,7 @@ flowchart LR
 브랜치 `feature/ci-terraform`, `feature/gitops-monitoring`
 
 **인프라**
+- [ ] `awsome-prod-tf-apply` 역할: 인프라 저장소 `develop` 전용, AWSome 리소스 범위
 - [ ] `.github/workflows/terraform-apply.yml`: `develop` push 시 변경 레이어 apply
 - [ ] 룰셋에 "plan 통과 필수" 추가
 - [ ] PR 검사에 Terraform 보안 정적 분석 추가 (Checkov 또는 tfsec)

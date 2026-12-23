@@ -53,7 +53,7 @@
 ## 4. 영향
 
 - **인프라**
-  - [ ] `foundation/github_oidc.tf`에서 기존 OIDC 공급자 조회
+  - [x] `foundation/github_oidc.tf`에서 기존 OIDC 공급자 조회
   - [ ] 역할 권한에 AWSome 리소스 범위 적용
 - **백엔드**: 해당 없음
 - **프론트**: 해당 없음

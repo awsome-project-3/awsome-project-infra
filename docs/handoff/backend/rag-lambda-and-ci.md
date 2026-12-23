@@ -17,7 +17,7 @@
 - [ ] `Dockerfile` 작성 (API 이미지)
 - [ ] 테스트 → 이미지 빌드 → ECR `awsome-prod-api` 푸시, 태그는 커밋 해시
 - [ ] 인프라 저장소 `develop` 브랜치의 `gitops/apps/api/values.yaml` → `image.tag` 갱신 커밋
-- [ ] AWS 인증은 OIDC 역할 `awsome-backend-ci` 사용 (Access Key 저장 금지)
+- [ ] AWS 인증은 OIDC 역할 `awsome-prod-backend-ci` 사용 (Access Key 저장 금지)
 - [ ] `alembic.ini`, `migrations/env.py`, 리비전 파일 커밋 (현재 `__pycache__`만 존재)
 - [ ] 첫 리비전에 `CREATE EXTENSION IF NOT EXISTS vector`
 - [ ] 컬럼 삭제·이름 변경은 두 번의 배포로 분리 (Expand-Contract)
@@ -33,7 +33,7 @@
 
 ## 인프라 측 준비 사항
 - ECR 저장소 `api`, `rag-lambda`
-- OIDC 역할 `awsome-backend-ci`: ECR 푸시, RAG 함수 `UpdateFunctionCode`, 인프라 저장소 태그 갱신용 권한 별도 협의
+- OIDC 역할 `awsome-prod-backend-ci`: ECR 푸시, RAG 함수 `UpdateFunctionCode`, 인프라 저장소 태그 갱신용 권한 별도 협의
 - Lambda 함수·VPC·IAM·S3 트리거, `image_uri`는 CI 갱신 허용(`ignore_changes`)
 - `DATABASE_URL` 등 비밀값은 Secrets Manager 관리, Lambda·API에 주입
 

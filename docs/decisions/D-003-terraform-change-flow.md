@@ -57,14 +57,14 @@ flowchart LR
 ## 4. 영향
 
 - **인프라**
-  - [ ] `foundation/github_oidc.tf`에 기존 OIDC 공급자 조회([D-013](D-013-shared-aws-account.md))와 `tf-plan`·`tf-apply`·`backend-ci` 역할
+  - [ ] `foundation/github_oidc.tf`에 기존 OIDC 공급자 조회([D-013](D-013-shared-aws-account.md))와 `tf-plan` 역할 (`backend-ci`는 6단계, `tf-apply`는 9단계에서 생성)
   - [ ] `frontend/deploy_role.tf`에 `frontend-deploy` 역할
   - [ ] `terraform-plan.yml`, `terraform-apply.yml` 작성 (2단계 전환 시)
   - [ ] 루트 계정 MFA, AWS Budgets 알림(50·80·100%)
 - **백엔드**
-  - [ ] CI에서 `awsome-backend-ci` 역할 사용, Access Key 저장 금지
+  - [ ] CI에서 `awsome-prod-backend-ci` 역할 사용, Access Key 저장 금지
 - **프론트**
-  - [ ] CI에서 `awsome-frontend-deploy` 역할 사용, Access Key 저장 금지
+  - [ ] CI에서 `awsome-prod-frontend-deploy` 역할 사용, Access Key 저장 금지
 
 ## 5. 전환 조건
 
@@ -76,13 +76,21 @@ flowchart LR
 
 | 역할 | 사용 조건 | 권한 | 위치 |
 | --- | --- | --- | --- |
-| `awsome-tf-plan` | 인프라 저장소 PR | 읽기 + 상태 버킷 읽기·잠금 | `foundation` |
-| `awsome-tf-apply` | 인프라 저장소 `develop` | 리소스 변경 | `foundation` |
-| `awsome-backend-ci` | 백엔드 저장소 `develop` | ECR 푸시, RAG Lambda 코드 갱신 | `foundation` |
-| `awsome-frontend-deploy` | 프론트 저장소 `develop` | 프론트 버킷 쓰기, CloudFront 무효화 | `frontend` |
+| `awsome-prod-tf-plan` | 인프라 저장소 PR | 읽기 전용, 비밀값·데이터 내용 읽기 거부. 잠금 없이 실행(`-lock=false`) | `foundation` |
+| `awsome-prod-tf-apply` | 인프라 저장소 `develop` | 리소스 변경 | `foundation` |
+| `awsome-prod-backend-ci` | 백엔드 저장소 `develop` | ECR 푸시, RAG Lambda 코드 갱신 | `foundation` |
+| `awsome-prod-frontend-deploy` | 프론트 저장소 `develop` | 프론트 버킷 쓰기, CloudFront 무효화 | `frontend` |
 
-### 6-2. 이력
+### 6-2. 신뢰 조건 형식
+
+- GitHub 토큰의 `sub`에 조직·저장소 이름과 고유 ID를 함께 사용
+- 형식 `repo:<조직>@<조직 ID>/<저장소>@<저장소 ID>:<실행 조건>`
+- 실행 조건: PR은 `pull_request`, 브랜치는 `ref:refs/heads/develop`
+- 같은 이름의 저장소를 다시 만들어도 ID가 달라 역할 사용 불가
+
+### 6-3. 이력
 
 - 최초 결정: `main` 병합 후 `apply`
 - 변경: [D-007](D-007-branch-strategy.md)에 따라 `develop` 병합 후 `apply`
+- 변경: 역할 이름에 환경 표기 추가(`awsome-prod-*`), apply 역할 생성 시점을 9단계로 이동
 
