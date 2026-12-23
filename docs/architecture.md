@@ -182,44 +182,20 @@ flowchart LR
 
 ## 구축 순서
 
-1. `terraform/bootstrap`: 원격 상태 버킷
-2. `terraform/foundation`: 네트워크, ECR, 콘텐츠 S3, Secrets Manager, OIDC
-3. `terraform/runtime`: EKS, RDS, 보안 그룹, 파드 권한
-4. Argo CD 설치(최초 1회 `helm install`) → `root-app.yaml` 적용
-5. `gitops/platform`: ALB 컨트롤러, External Secrets
-6. `gitops/apps`: redis → api (Ingress로 ALB 생성)
-7. `terraform/frontend`: ALB 주소 입력 후 CloudFront 구성
-8. `terraform/runtime`: RAG Lambda (백엔드 Lambda 이미지 준비 후)
-9. `gitops/monitoring`
+| 단계 | 내용 |
+| --- | --- |
+| 1 | `terraform/bootstrap`: 원격 상태 버킷 |
+| 2 | `terraform/foundation` (1차): GitHub OIDC, Terraform 역할 |
+| 3 | `terraform/frontend`: S3, CloudFront, 프론트 배포 역할 + 프론트 CI/CD |
+| 4 | `terraform/foundation` (2차): 네트워크, S3 엔드포인트, ECR, 콘텐츠 S3, Secrets |
+| 5 | `terraform/runtime`: 보안 그룹, EKS, RDS, 파드 권한 |
+| 6 | Argo CD, `gitops/platform`, `gitops/apps` + 백엔드 CI/CD |
+| 7 | `terraform/frontend` 갱신: CloudFront `/api/*` → ALB |
+| 8 | `terraform/runtime`: RAG Lambda + Lambda CI/CD |
+| 9 | Terraform 자동 apply, `gitops/monitoring` |
 
-```mermaid
-%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 70, "rankSpacing": 90, "padding": 24, "diagramPadding": 24, "htmlLabels": true}, "themeVariables": {"fontSize": "14px"}}}%%
-flowchart TB
-  S1["1 · bootstrap<br/>원격 상태 버킷"]
-  S2["2 · foundation<br/>네트워크 · ECR · S3 · Secrets · OIDC"]
-  S3["3 · runtime<br/>EKS · RDS · 보안 그룹 · 파드 권한"]
-  S4["4 · Argo CD 설치<br/>root-app 적용"]
-  S5["5 · gitops/platform<br/>ALB 컨트롤러 · External Secrets"]
-  S6["6 · gitops/apps<br/>redis → api · ALB 생성"]
-  S7["7 · frontend<br/>CloudFront · ALB 오리진 연결"]
-  S8["8 · runtime<br/>RAG Lambda"]
-  S9["9 · gitops/monitoring"]
-  S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9
-  class S1,S2,S3,S7,S8 tf
-  class S4,S5,S6,S9 ops
-  classDef edge fill:#E6F1FB,stroke:#185FA5,color:#0C447C
-  classDef net fill:#E1F5EE,stroke:#0F6E56,color:#085041
-  classDef comp fill:#EEEDFE,stroke:#534AB7,color:#3C3489
-  classDef data fill:#FAEEDA,stroke:#854F0B,color:#633806
-  classDef sec fill:#FBEAF0,stroke:#993556,color:#72243E
-  classDef ext fill:#EFEFEF,stroke:#5E5E5E,color:#2C2C2C
-  classDef ci fill:#E6F1FB,stroke:#185FA5,color:#0C447C
-  classDef tf fill:#EEEDFE,stroke:#534AB7,color:#3C3489
-  classDef ops fill:#E1F5EE,stroke:#0F6E56,color:#085041
-  classDef fail fill:#FCEBEB,stroke:#A32D2D,color:#791F1F
-```
-
-**범례** 보라 = Terraform · 초록 = GitOps(Argo CD)
+- 비용이 거의 없는 1~3단계로 프론트를 먼저 배포하고, 4단계부터 고정비 발생
+- 단계별 작업과 브랜치: [build-plan.md](build-plan.md)
 
 ## 설계 원칙
 

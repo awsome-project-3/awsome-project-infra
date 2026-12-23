@@ -1,0 +1,194 @@
+# AWSome 인프라 구축 작업 목록
+
+인프라 구축과 배포(CI/CD) 작업을 단계별로 정리한 목록. 배포 관련 작업은 인프라 담당이 진행하고, 팀원은 기능 구현만 담당.
+
+## 진행 규칙
+
+- 단계마다 `feature/*` 브랜치에서 작업하고 `develop`으로 PR
+- 브랜치는 생성 전 담당자 확인
+- 커밋·PR은 인프라 담당이 직접 진행
+- 단계에서 수정된 문서는 같은 브랜치·PR에 포함
+- 작업 위치 표기: **인프라** = 이 저장소, **프론트** = `awsome-project-frontend`, **백엔드** = `awsome-project-backend`
+
+## 단계 요약
+
+| 단계 | 브랜치 | 내용 | 비용 발생 |
+| --- | --- | --- | --- |
+| 1 | `feature/bootstrap-state` | Terraform 상태 저장소 | 거의 없음 |
+| 2 | `feature/foundation-oidc` | GitHub OIDC, Terraform 역할 | 없음 |
+| 3 | `feature/frontend-cloudfront` | 프론트 정적 배포, 프론트 CI/CD | 사용량만큼 (소액) |
+| 4 | `feature/foundation-network` | 네트워크, ECR, 콘텐츠 S3, Secrets | NAT 고정비 시작 |
+| 5 | `feature/runtime-eks-rds` | EKS, RDS, 보안 그룹, 파드 권한 | EKS·RDS 비용 시작 |
+| 6 | `feature/gitops-bootstrap` | Argo CD, platform, redis, api, 백엔드 CI/CD | - |
+| 7 | `feature/frontend-api-origin` | CloudFront `/api/*` → ALB 연결 | - |
+| 8 | `feature/runtime-rag-lambda` | RAG Lambda, Lambda CI/CD | 사용량만큼 |
+| 9 | `feature/ci-terraform`, `feature/gitops-monitoring` | Terraform 자동 apply, 관측 스택 | 노드 자원 |
+
+```mermaid
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 60, "rankSpacing": 70, "padding": 20}, "themeVariables": {"fontSize": "14px"}}}%%
+flowchart LR
+  S1["1 · bootstrap"] --> S2["2 · OIDC"] --> S3["3 · frontend<br/>+ 프론트 CI/CD"]
+  S3 --> S4["4 · network"] --> S5["5 · EKS · RDS"] --> S6["6 · gitops<br/>+ 백엔드 CI/CD"]
+  S6 --> S7["7 · API 연결"] --> S8["8 · RAG Lambda"] --> S9["9 · 자동화 · 관측"]
+  classDef low fill:#E1F5EE,stroke:#0F6E56,color:#085041
+  classDef cost fill:#FAEEDA,stroke:#854F0B,color:#633806
+  class S1,S2,S3 low
+  class S4,S5,S6,S7,S8,S9 cost
+```
+
+**범례** 초록 = 비용 거의 없음 · 주황 = 고정비 발생 이후 단계
+
+---
+
+## 1단계. bootstrap: Terraform 상태 저장소
+
+브랜치 `feature/bootstrap-state`
+
+**인프라**
+- [ ] 로컬 준비: AWS CLI 로그인, Terraform 1.10 이상 설치
+- [ ] AWS Budgets 예산 알림 설정 (50% · 80% · 100%)
+- [ ] 루트 계정 MFA 확인, 일상 작업용 IAM 사용자·Identity Center 사용
+- [ ] `terraform/bootstrap`: state 전용 S3 버킷 (버전 관리, 암호화, 퍼블릭 차단)
+- [ ] 로컬에서 `plan` · `apply`, 로컬 state 파일 커밋 금지
+
+**문서**
+- [ ] 구축 작업 목록(이 문서) 추가, `architecture.md` 구축 순서 연결
+
+**완료 확인**
+- [ ] S3 콘솔에서 버킷 버전 관리·암호화·퍼블릭 차단 확인
+
+## 2단계. foundation (1차): GitHub OIDC
+
+브랜치 `feature/foundation-oidc`
+
+**인프라**
+- [ ] `foundation/backend.tf`: state 위치 `prod/foundation`, S3 네이티브 잠금(`use_lockfile`)
+- [ ] `foundation/versions.tf`, `variables.tf`, `outputs.tf`: 공급자 버전, `env`, 공통 태그
+- [ ] `foundation/github_oidc.tf`: GitHub OIDC 공급자
+- [ ] `awsome-tf-plan`(PR, 읽기), `awsome-tf-apply`(develop, 변경) 역할
+
+**완료 확인**
+- [ ] IAM 콘솔에서 OIDC 공급자, 역할 신뢰 조건(저장소·브랜치) 확인
+
+## 3단계. frontend: 정적 배포와 프론트 CI/CD
+
+브랜치 `feature/frontend-cloudfront`
+
+**인프라**
+- [ ] `frontend/s3.tf`: 비공개 프론트 버킷
+- [ ] `frontend/cloudfront.tf`: 배포, OAC, 기본 인증서, SPA 라우팅 함수 (`/api/*`는 ALB 생성 전까지 미생성)
+- [ ] `frontend/deploy_role.tf`: 프론트 저장소 `develop` 전용 배포 역할
+- [ ] `frontend/outputs.tf`: 버킷 이름, 배포 ID, 역할 ARN, CloudFront 주소
+- [ ] (선택) `.github/workflows/terraform-plan.yml`: PR마다 `fmt` · `validate` · `plan`
+
+**프론트 (CI/CD)**
+- [ ] GitHub Variables 등록 (Settings → Secrets and variables → Actions → Variables)
+  - `AWS_DEPLOY_ROLE_ARN`, `FRONTEND_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`
+- [ ] `.github/workflows/ci.yml`: PR마다 `npm ci` → lint → 타입 체크 → `vite build` (AWS 권한 없음)
+- [ ] `.github/workflows/deploy.yml`: `develop` push 시
+  - 빌드
+  - OIDC로 배포 역할 사용 (`permissions: id-token: write`)
+  - 해시 파일 업로드 `Cache-Control: public, max-age=31536000, immutable`
+  - `index.html` 업로드 `Cache-Control: no-cache`
+  - CloudFront `/index.html` 무효화
+  - `concurrency`로 동시 배포 방지
+- [ ] 빌드 설정: `VITE_API_BASE_URL=/api`, `VITE_*`에 비밀값 금지
+- [ ] 룰셋: `develop` Squash, `main` Merge commit, 조직 관리자 우회(PR 전용)
+
+**완료 확인**
+- [ ] 테스트용 `index.html` 업로드 후 CloudFront 주소 접속
+- [ ] `develop` 머지 시 자동 배포, 하위 경로 새로고침 시 404 없음
+
+## 4단계. foundation (2차): 네트워크와 장수명 리소스
+
+브랜치 `feature/foundation-network`
+
+**시작 전 확인**
+- [ ] 백엔드 이미지 준비 일정 확인 (NAT 고정비 시작, 6단계에서 API 이미지 필요)
+- [ ] 백엔드 전달 문서 공유: [handoff/backend/](handoff/README.md)
+
+**인프라**
+- [ ] `network.tf`: VPC, 서브넷 3계층 × AZ 2, IGW, NAT 1개, 라우트 테이블
+- [ ] `vpc_endpoints.tf`: S3 게이트웨이 엔드포인트 (프라이빗 앱 서브넷 라우트 테이블)
+- [ ] `ecr.tf`: `api`, `rag-lambda` 저장소
+- [ ] `s3_content.tf`: 콘텐츠·로그 버킷 (`raw/` 이벤트 대상)
+- [ ] `secrets.tf`: DB, JWT, OpenAI 키, 오리진 헤더 비밀값 그릇
+- [ ] `github_oidc.tf`: `awsome-backend-ci` 역할 추가 (ECR 푸시)
+- [ ] 비밀값 실제 값은 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
+
+**완료 확인**
+- [ ] 프라이빗 서브넷 라우트: 앱 → NAT, 데이터 → 인터넷 경로 없음
+
+## 5단계. runtime: 컴퓨팅과 데이터
+
+브랜치 `feature/runtime-eks-rds`
+
+**인프라**
+- [ ] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
+- [ ] `eks.tf`: 클러스터, 노드그룹, 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent)
+- [ ] `rds.tf`: PostgreSQL + pgvector, Single-AZ, 서브넷 그룹 AZ 2개, 자동 백업
+- [ ] `pod_identity.tf`: api(Bedrock·S3·Secrets), ALB 컨트롤러, External Secrets 권한
+- [ ] `observability.tf`: CloudWatch 로그 그룹·알람
+- [ ] `lifecycle.tf`: 종료 시 RDS 최종 스냅샷
+
+**완료 확인**
+- [ ] `kubectl get nodes` 정상, RDS 엔드포인트 확인
+
+## 6단계. gitops: 클러스터 배포와 백엔드 CI/CD
+
+브랜치 `feature/gitops-bootstrap`
+
+**백엔드 (CI/CD)**
+- [ ] `Dockerfile`, Alembic 파일(`alembic.ini`, `migrations/`) 커밋 확인
+- [ ] `.github/workflows/ci.yml`: PR마다 테스트
+- [ ] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그) → 인프라 저장소 `develop`의 `gitops/apps/api/values.yaml` 이미지 태그 갱신
+- [ ] 인프라 저장소 태그 갱신 권한 (배포 키 또는 GitHub App 토큰)
+- [ ] 룰셋: `develop` Squash, `main` Merge commit
+
+**인프라**
+- [ ] Argo CD 설치 (최초 1회 `helm install`), `root-app.yaml` 적용
+- [ ] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
+- [ ] `gitops/apps/redis`: StatefulSet 1Gi, 내부 Service
+- [ ] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)
+
+**완료 확인**
+- [ ] Argo CD 동기화 정상, 마이그레이션 Job 성공, ALB 생성
+
+## 7단계. frontend 갱신: API 연결
+
+브랜치 `feature/frontend-api-origin`
+
+**인프라**
+- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (캐시 비활성화)
+- [ ] 오리진 비밀 헤더 적용 (백엔드 헤더 검증 미들웨어 배포 후)
+
+**완료 확인**
+- [ ] 브라우저 → CloudFront → ALB → FastAPI 호출 정상
+- [ ] ALB 주소로 직접 요청 시 차단
+
+## 8단계. RAG Lambda
+
+브랜치 `feature/runtime-rag-lambda`
+
+**백엔드 (CI/CD)**
+- [ ] Lambda용 Dockerfile (AWS Lambda Python 베이스, 핸들러 `app.domains.rag.lambda_handler.handler`)
+- [ ] `deploy.yml`에 Lambda 이미지 빌드 → ECR `rag-lambda` 푸시 → `aws lambda update-function-code` 추가
+
+**인프라**
+- [ ] `runtime/lambda_rag.tf`: 함수, 프라이빗 앱 서브넷 ENI, S3 `raw/` 트리거, `image_uri` `ignore_changes`
+- [ ] `awsome-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
+
+**완료 확인**
+- [ ] 학습 자료 업로드 → Lambda 실행 → RDS 벡터 저장
+
+## 9단계. 자동화와 관측
+
+브랜치 `feature/ci-terraform`, `feature/gitops-monitoring`
+
+**인프라**
+- [ ] `.github/workflows/terraform-apply.yml`: `develop` push 시 변경 레이어 apply
+- [ ] 룰셋에 "plan 통과 필수" 추가
+- [ ] `gitops/monitoring`: OTel Collector, Prometheus, Grafana, n8n
+
+**완료 확인**
+- [ ] PR plan 코멘트, develop 병합 시 자동 apply, Grafana 대시보드
