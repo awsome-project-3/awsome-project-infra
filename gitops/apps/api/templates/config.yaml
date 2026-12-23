@@ -17,6 +17,7 @@ data:
   {{- range $name, $value := .Values.env }}
   {{ $name }}: {{ $value | quote }}
   {{- end }}
+  METRICS_PORT: {{ .Values.metricsPort | quote }}
   RAG_S3_BUCKET: {{ required "contentBucket 필요" .Values.contentBucket | quote }}
 ---
 apiVersion: external-secrets.io/v1
