@@ -13,6 +13,7 @@
   - ① 보안 그룹: ALB 인바운드를 CloudFront IP 목록으로 제한 (인프라)
   - ② 비밀 헤더: CloudFront가 붙인 헤더를 백엔드가 검증 (인프라 + 백엔드)
 - ①만으로는 다른 AWS 계정의 CloudFront 경유 요청 차단 불가
+- 운영 모드(`AUTH_ENVIRONMENT=production`)는 HTTPS 요청만 허용하지만, ALB 뒤에서는 `request.url.scheme`이 `http`로 보여 로그인 거부 (`app/api/dependencies.py`)
 
 ## 동작
 
@@ -46,21 +47,23 @@ sequenceDiagram
   - 요청 헤더 `X-Origin-Verify` 값과 환경 변수 `ORIGIN_VERIFY_SECRET` 비교
   - 불일치·누락 시 403 응답 (공통 오류 형식 사용, 예시 `ORIGIN_FORBIDDEN`)
   - 비교는 `hmac.compare_digest` 사용 (타이밍 공격 방지)
-- [ ] 검증 제외 경로 정의: 쿠버네티스 헬스 체크 경로 (예: `/healthz`)
+- [ ] 헤더가 일치하면 HTTPS 요청으로 인정: 미들웨어에서 `request.scope["scheme"] = "https"` 설정
+  - 일치하지 않는 요청의 `X-Forwarded-Proto` 등은 신뢰하지 않음
+- [ ] 검증 제외 경로 정의: 상태 확인 경로 `/health`
 - [ ] 로컬 개발 시 비활성화 조건: `ORIGIN_VERIFY_SECRET` 미설정 시 검증 생략
-- [ ] 테스트: 헤더 일치·불일치·누락·제외 경로
+- [ ] 테스트: 헤더 일치·불일치·누락·제외 경로, 헤더 일치 시 운영 모드 로그인 허용
 - [ ] `.env.example`에 `ORIGIN_VERIFY_SECRET` 항목 추가 (값 비움)
 
 ## 인프라 측 준비 사항
 - Secrets Manager에 비밀값 생성 (`foundation/secrets.tf`)
 - External Secrets로 API 파드 환경 변수 `ORIGIN_VERIFY_SECRET` 주입
-- CloudFront `/api/*` 오리진에 커스텀 헤더 `X-Origin-Verify` 추가
+- CloudFront `/api/*` 오리진에 커스텀 헤더 `X-Origin-Verify` 추가, HTTPS 요청만 허용
 - ALB 헬스 체크 경로를 제외 경로와 일치
 
 ## 적용 순서
-1. 백엔드 미들웨어 배포 (비밀값 미설정 상태로 검증 생략)
+1. 백엔드 미들웨어 배포 (6단계 API 배포에 포함, 비밀값 미설정 상태로 검증 생략)
 2. 인프라에서 비밀값 생성·주입, CloudFront 헤더 추가
-3. 정상 동작 확인 후 ALB 직접 요청 시 403 확인
+3. 운영 주소에서 로그인 성공 확인 후 ALB 직접 요청 시 403 확인
 
 ## 비밀값 교체
 - Secrets Manager 값 변경 → External Secrets 동기화 → API 파드 재시작 → CloudFront 헤더 값 변경

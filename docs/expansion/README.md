@@ -10,10 +10,11 @@
 | [MCP](mcp-isolation.md) | API 파드 내부 | 사이드카 → 별도 파드 | 백엔드 개선 후에도 병목 지속 | D-010 |
 | [도메인·HTTPS](#도메인과-acm) | CloudFront 기본 주소 | 도메인 + ACM | 서비스 공개, 브랜드 주소 필요 | D-011 |
 | [개발 환경](#개발-환경-추가) | prod 1개 | dev + prod | 운영 중 실험 위험, 인원 증가 | D-001, D-007 |
+| [알림과 추적](#알림과-추적) | Prometheus·Grafana만 구성 | n8n 알림, OTel 추적, `vision_alerts` 테이블 | 장애·자리 비움 알림을 자동으로 받아야 할 때 | D-008 |
 | [Terraform 모듈](#terraform-모듈화) | 관심사별 파일 | `modules/` | 같은 코드 3회 이상 반복 | D-008 |
 
 ## NAT Gateway 2개
-- `foundation` 변수 `single_nat_gateway = false`
+- `foundation` 변수 `single_nat_gateway = false` (코드 반영 완료)
 - AZ-b 퍼블릭 서브넷에 NAT 추가, AZ-b 프라이빗 앱 라우트 테이블을 NAT B로 변경
 - 무중단 전환 가능
 
@@ -44,6 +45,11 @@
   3. AWS 계정 분리 (AWS Organizations): 현업 표준, 현 단계에서 과함
 - 비용 절감안: VPC·EKS 공유, 네임스페이스로 환경 분리
 - 브랜치: `develop` → 개발 환경, `main` → 운영 환경
+
+## 알림과 추적
+- n8n: `gitops/monitoring`에 추가, Prometheus·CloudWatch 알람을 Slack·이메일로 전달
+- 자리 비움 알림: `vision_alerts` 테이블을 Alembic 리비전으로 추가 후 `vision_events`와 연결. 현재 DB와 백엔드 코드에 없음
+- OTel Collector: AI 튜터 응답 구간별 시간 수집. 백엔드 계측 코드 필요
 
 ## Terraform 모듈화
 - 관심사별 파일을 그대로 `modules/<이름>/`로 이동

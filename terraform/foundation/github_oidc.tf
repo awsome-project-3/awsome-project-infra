@@ -1,5 +1,5 @@
 # GitHub Actions용 AWS 인증 (Access Key 없이 임시 자격 증명 사용)
-# 이 파일에서 만드는 것: PR에서 terraform plan만 실행하는 읽기 전용 역할
+# 이 파일에서 만드는 것: PR에서 terraform plan만 실행하는 읽기 전용 역할, 백엔드 이미지 업로드 역할
 
 locals {
   account_id  = data.aws_caller_identity.current.account_id
@@ -130,4 +130,72 @@ resource "aws_iam_role_policy" "tf_plan_guardrail" {
   name   = "deny-sensitive-read"
   role   = aws_iam_role.tf_plan.id
   policy = data.aws_iam_policy_document.tf_plan_guardrail.json
+}
+
+# 6. 백엔드 CI 역할: develop 브랜치에서 이미지 업로드만 가능
+data "aws_iam_policy_document" "backend_ci_trust" {
+  statement {
+    sid     = "GitHubDevelopOnly"
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values = [join("/", [
+        "repo:${var.github_org.name}@${var.github_org.id}",
+        "${var.github_backend_repo.name}@${var.github_backend_repo.id}:ref:refs/heads/develop",
+      ])]
+    }
+  }
+}
+
+resource "aws_iam_role" "backend_ci" {
+  name                 = "${local.name_prefix}-backend-ci"
+  description          = "Backend image push from develop branch"
+  assume_role_policy   = data.aws_iam_policy_document.backend_ci_trust.json
+  max_session_duration = 3600
+}
+
+data "aws_iam_policy_document" "backend_ci" {
+  # ECR 로그인 토큰 발급은 저장소 단위 제한을 지원하지 않음
+  statement {
+    sid       = "EcrLogin"
+    effect    = "Allow"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
+  }
+
+  # 이미지 업로드와 업로드 전 비교만 허용, 삭제 권한 없음
+  statement {
+    sid    = "PushImages"
+    effect = "Allow"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:CompleteLayerUpload",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:InitiateLayerUpload",
+      "ecr:PutImage",
+      "ecr:UploadLayerPart",
+    ]
+    resources = [for repo in aws_ecr_repository.main : repo.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "backend_ci" {
+  name   = "ecr-push"
+  role   = aws_iam_role.backend_ci.id
+  policy = data.aws_iam_policy_document.backend_ci.json
 }

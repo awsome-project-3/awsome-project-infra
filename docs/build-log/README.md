@@ -7,6 +7,7 @@
 | 1 | [01-bootstrap.md](01-bootstrap.md) | `feature/bootstrap-state` | 🟢 완료 |
 | 2 | [02-foundation-oidc.md](02-foundation-oidc.md) | `feature/foundation-oidc` | 🟢 완료 |
 | 3 | [03-frontend.md](03-frontend.md) | `feature/frontend-cloudfront`, `feature/frontend-deploy-docs` | 🟢 완료 |
+| 4 | [04-foundation-network.md](04-foundation-network.md) | `feature/foundation-network` | 🟢 완료 |
 
 ## 문서 구성
 
