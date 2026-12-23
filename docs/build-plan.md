@@ -251,7 +251,7 @@ flowchart LR
 - **완료되면**: 관리자 시스템 상태 화면에 실제 값 표시
 
 **필수: 모니터링과 관리자 화면 연동**
-- [ ] `gitops/monitoring`: Prometheus, Grafana (코드 작성 완료, 병합 후 설치)
+- [x] `gitops/monitoring`: Prometheus, Grafana
 - [x] `runtime/observability.tf`: CloudWatch 알람 6개
 - [x] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
 - [x] Grafana 접속 방식 결정: 외부 비공개, 내 PC에서만 접속

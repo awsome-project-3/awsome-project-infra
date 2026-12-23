@@ -7,7 +7,7 @@
 | 관련 결정 | [D-008](../../decisions/D-008-repository-structure.md), [D-010](../../decisions/D-010-llm-mcp-in-process.md) |
 
 ## 배경
-- 기존 `/admin/monitoring` 화면은 예시 값만 표시. 2026-12-24 백엔드 API와 화면 연결 코드 작성, 병합 전
+- 기존 `/admin/monitoring` 화면은 예시 값만 표시. 2026-12-24 백엔드 API 병합, 프론트는 API 배포 후 병합
 - 지표는 서비스와 분리된 포트로 제공. 로드밸런서가 연결하지 않아 외부 접근 불가
 - 브라우저는 Prometheus·CloudWatch를 직접 호출하지 않고 백엔드 API를 거침. 내부 주소와 AWS 권한 노출 방지
 

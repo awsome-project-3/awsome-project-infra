@@ -2,7 +2,7 @@
 
 | 단계 | 브랜치 | 상태 | 작업일 | 관련 결정 |
 | --- | --- | --- | --- | --- |
-| 9 | `feature/gitops-monitoring` | 🟡 진행 중 | 2026-12-24 | [D-008](../decisions/D-008-repository-structure.md) |
+| 9 | `feature/gitops-monitoring`, `feature/gitops-api-metrics` | 🟡 진행 중 | 2026-12-24 | [D-008](../decisions/D-008-repository-structure.md) |
 
 ## 1. 목표
 
@@ -79,6 +79,7 @@ flowchart LR
 | `gitops/monitoring/create-grafana-login.ps1` | Grafana 비밀번호 생성 |
 | `runtime/observability.tf` | CloudWatch 알람 6개 |
 | `runtime/pod_identity.tf` | API 파드에 알람 조회 권한 추가 |
+| `gitops/apps/api/` | API 이미지 버전 변경, 지표 포트와 Prometheus 주소 추가 |
 
 ## 4. 보안
 
@@ -119,7 +120,12 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 | `apply` | 생성 6, 변경 1, 삭제 0 |
 | 재실행 `plan` | 변경 없음 |
 | Grafana 비밀번호 | 생성 완료. 다시 실행하면 기존 값 유지 |
-| Prometheus, Grafana 설치 | 실행 후 기록 |
+| Prometheus, Grafana 설치 | 병합 후 자동 설치. 파드 6개, 수집 대상 20개 정상 |
+| 서비스 알람 7개 | 정상 동작, 발생 0건 |
+| Grafana | 로그인과 대시보드 정상. 비밀번호 없이 접속 시 401 |
+| 외부 공개 | 모든 서비스가 클러스터 내부 전용 |
+| 백엔드 조회식 | 실제 Prometheus에서 모두 실행 확인 |
+| 새 API 배포, API 지표 수집 | 실행 후 기록 |
 | 장애 테스트 | 실행 후 기록 |
 
 ## 7. 이슈와 해결
@@ -127,6 +133,7 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 | 이슈 | 원인 | 해결 |
 | --- | --- | --- |
 | 정상 대상이 없을 때 오류율이 0%로 계산될 수 있음 | 요청 수 지표는 대상에 전달한 요청만 집계 | 로드밸런서가 직접 응답한 5xx를 합산 |
+| 설치 직후 노드 CPU가 90%로 계산됨 | 수집 기록이 짧아 유휴 시간이 적게 계산됨 | 전체 시간 대비 비율로 계산식 변경 |
 
 ## 8. 다음 단계
 
