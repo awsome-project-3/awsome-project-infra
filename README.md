@@ -77,11 +77,11 @@ terraform/
 
 gitops/
 ├── argocd/        # Argo CD 설치값, 루트 앱, Application 정의
-├── platform/      # 네임스페이스, ALB 컨트롤러, External Secrets
+├── platform/      # ALB 컨트롤러, External Secrets, 디스크 종류
 ├── apps/
 │   ├── api/       # FastAPI Helm 차트 (Ingress, 마이그레이션 Job)
-│   └── redis/     # 인증 보안 저장소
-└── monitoring/    # OTel Collector, Prometheus, Grafana, n8n
+│   └── redis/     # 로그인 보조 데이터, 응시 중 답안 저장소
+└── monitoring/    # Prometheus, Grafana
 
 docs/              # 컨벤션, 구조, 의사결정, 확장 계획, 전달 사항
 ```

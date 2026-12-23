@@ -32,7 +32,7 @@
 
 | 번호 | 제목 | 한 줄 요약 | 상태 | 영향 저장소 |
 | --- | --- | --- | --- | --- |
-| [D-004](D-004-db-migration.md) | DB 마이그레이션 실행 방식 | 첫 DB는 덤프 복원, 이후 Alembic PreSync Job | 🟢 | 인프라, 백엔드 |
+| [D-004](D-004-db-migration.md) | DB 마이그레이션 실행 방식 | 첫 DB는 덤프 복원, 이후 배포 때 Alembic 자동 실행 | 🟢 | 인프라, 백엔드 |
 | [D-009](D-009-redis.md) | Redis 운영 방식 | ElastiCache 대신 클러스터 내부 StatefulSet, 디스크 저장 | 🟢 | 인프라, 백엔드 |
 
 ### 배포

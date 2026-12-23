@@ -148,6 +148,7 @@ docs: Redis 운영 방식 결정 기록
 - 하나의 리소스는 하나의 도구만 관리. 예시 ALB는 Ingress(AWS Load Balancer Controller)가 생성하고 Terraform에서 생성하지 않음
 - 이미지 태그는 커밋 해시 사용. `latest` 금지
 - 비밀값은 Git에 저장하지 않음. Secrets Manager → External Secrets로 주입
+- 계정 ID가 든 값(이미지 주소, 버킷 이름)과 리소스 ID도 Git에 저장하지 않음. 설치 스크립트가 클러스터의 루트 앱에 저장
 - 클러스터에서 `kubectl edit`·`kubectl apply`로 직접 수정 금지. Argo CD가 Git 상태로 되돌림
 
 ## 문서

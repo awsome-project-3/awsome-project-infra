@@ -1,0 +1,43 @@
+# Ingress를 보고 ALB를 생성·관리
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://aws.github.io/eks-charts
+      chart: aws-load-balancer-controller
+      targetRevision: 3.8.0
+      helm:
+        releaseName: aws-load-balancer-controller
+        valueFiles:
+          - $values/gitops/platform/aws-load-balancer-controller/values.yaml
+        parameters:
+          - name: clusterName
+            value: {{ .Values.clusterName }}
+          - name: region
+            value: {{ .Values.region }}
+          - name: vpcId
+            value: {{ required "vpcId 필요 (install.ps1로 설치)" .Values.vpcId }}
+    - repoURL: {{ .Values.repoURL }}
+      targetRevision: {{ .Values.revision }}
+      ref: values
+  destination:
+    {{- include "app.destination" "kube-system" | nindent 4 }}
+  # 차트가 렌더링할 때마다 인증서를 새로 만들어 계속 다른 것으로 보이는 문제 방지
+  ignoreDifferences:
+    - kind: Secret
+      name: aws-load-balancer-tls
+      jsonPointers: [/data]
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
+  syncPolicy:
+    {{- include "app.syncPolicy" . | nindent 4 }}

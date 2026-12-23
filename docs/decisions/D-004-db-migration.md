@@ -8,7 +8,7 @@
 
 | 구분 | 내용 |
 | --- | --- |
-| **결정** | 첫 DB는 로컬 기준 DB의 덤프로 복원. 이후 변경은 Alembic(백엔드 저장소)을 Argo CD PreSync Hook Job으로 실행 (`alembic upgrade head`) |
+| **결정** | 첫 DB는 로컬 기준 DB의 덤프로 복원. 이후 변경은 Alembic(백엔드 저장소)을 Argo CD 동기화 중 API보다 먼저 실행되는 Hook Job으로 실행 (`alembic upgrade head`) |
 | **이유** | 로컬과 같은 구조·데이터로 시작, 이후 변경은 배포 순서 보장과 1회 실행 |
 
 ## 1. 배경
@@ -96,7 +96,7 @@ flowchart LR
 
 ## 2. 선택지 비교
 
-| 항목 | 앱 시작 시 실행 | CI에서 직접 실행 | ✅ PreSync Job |
+| 항목 | 앱 시작 시 실행 | CI에서 직접 실행 | ✅ Argo CD Hook Job |
 | --- | --- | --- | --- |
 | 동시 실행 | 파드 수만큼 경합 | 1회 | 1회 |
 | RDS 접근 | 클러스터 내부 | 프라이빗 서브넷 접근 필요 | 클러스터 내부 |
@@ -106,7 +106,7 @@ flowchart LR
 ## 3. 결정 근거
 
 1. 12-Factor XII: 관리 작업은 같은 코드·환경의 일회성 프로세스로 실행
-2. PreSync로 새 파드 배포 전에 스키마 반영 보장
+2. 동기화 순서(sync-wave)로 비밀값 준비 → 마이그레이션 → API 순서 보장
 3. 실패 시 Sync가 멈춰 기존 서비스 유지
 4. 덤프에 `alembic_version`(`0005`)이 포함되어 복원 후 Alembic이 다음 리비전부터 이어서 실행
 
@@ -141,3 +141,4 @@ flowchart LR
 | 날짜 | 이전 | 변경 | 이유 |
 | --- | --- | --- | --- |
 | 2026-12-23 | DB 구조를 Alembic으로만 생성 | 첫 DB는 덤프 복원, 이후 변경만 Alembic | 로컬에서 검증한 데이터와 같은 상태로 시작 |
+| 2026-12-23 | PreSync Hook | Sync Hook + 순서 지정 | PreSync는 비밀값(ExternalSecret)보다 먼저 실행되어 첫 배포 실패 |

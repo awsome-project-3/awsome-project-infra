@@ -162,7 +162,10 @@ flowchart LR
 - [ ] 룰셋: `develop` Squash, `main` Merge commit
 
 **인프라**
-- [ ] Argo CD 설치 (최초 1회 `helm install`), `root-app.yaml` 적용
+- [x] 코드 작성, 차트 렌더링과 모의 적용 확인
+- [ ] Secrets Manager 보관함 4개에 값 저장
+- [ ] Argo CD 설치와 루트 앱 등록 (최초 1회 `gitops/argocd/install/install.ps1`)
+- [ ] 진행 기록: [build-log/06-gitops-bootstrap.md](build-log/06-gitops-bootstrap.md)
 - [ ] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
 - [ ] `gitops/apps/redis`: StatefulSet 1Gi, 디스크 저장(AOF), 내부 Service
 - [ ] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)

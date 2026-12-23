@@ -1,0 +1,40 @@
+# 배포할 버전: 백엔드 develop의 커밋 해시. 이 값을 바꿔 병합하면 배포됨
+image:
+  registry: "" # Argo CD가 전달 (계정 ID 포함)
+  repository: awsome-prod-api
+  tag: 0152c376a8d468f7f8d44f677180c352604516db
+
+replicas: 2
+port: 8000 # terraform/runtime의 api_port와 같아야 함
+
+contentBucket: "" # Argo CD가 전달 (계정 ID 포함)
+
+env:
+  AWS_REGION: ap-northeast-2
+  AUTH_ENVIRONMENT: production
+  AUTH_REDIS_URL: redis://redis:6379/0
+  EXAM_REDIS_URL: redis://redis:6379/1
+  RAG_STORAGE_BACKEND: s3
+  RAG_RAW_PREFIX: raw
+  RAG_EMBEDDING_BACKEND: bedrock
+  RAG_EMBEDDING_MODEL: amazon.titan-embed-text-v2:0
+  RAG_EMBEDDING_DIM: "1024"
+  RAG_BEDROCK_REGION: ap-northeast-2
+  RAG_COURSE_CODE: AWS-SAA
+  RAG_PROCESSING_MODE: inline # 8단계에서 RAG Lambda 연결 후 event로 변경
+
+# 환경 변수 이름: Secrets Manager 보관함 이름
+secrets:
+  DATABASE_URL: awsome-prod-db-url
+  AUTH_JWT_SECRET: awsome-prod-jwt-key
+  OPENAI_API_KEY: awsome-prod-openai-key
+  ORIGIN_VERIFY_SECRET: awsome-prod-origin-verify-key
+
+ingress:
+  # terraform/runtime/pod_identity.tf에서 이 이름의 ALB만 허용. 변경 시 생성 실패
+  loadBalancerName: awsome-prod-alb
+  securityGroupId: "" # Argo CD가 전달
+
+resources:
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { memory: 1536Mi }

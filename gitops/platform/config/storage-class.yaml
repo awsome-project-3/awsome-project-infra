@@ -1,0 +1,12 @@
+# Redis, Prometheus용 암호화 디스크
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  encrypted: "true"
+volumeBindingMode: WaitForFirstConsumer # 파드가 뜨는 AZ에 디스크 생성
+allowVolumeExpansion: true
+reclaimPolicy: Delete
