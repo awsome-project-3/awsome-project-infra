@@ -1,0 +1,53 @@
+# Terraform 작업 디렉터리 및 상태
+# .terraform.lock.hcl 은 공급자 버전 고정을 위해 커밋 대상
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Terraform 변수 파일 (비밀값 포함 가능)
+# 비밀값이 없는 설정 파일만 예외로 커밋: *.auto.tfvars 는 검토 후 개별 허용
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# 로컬 환경 설정과 비밀값
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets.yaml
+*.secret.yaml
+
+# Kubernetes · Helm
+kubeconfig
+kubeconfig.*
+.kube/
+**/charts/*.tgz
+**/Chart.lock
+
+# 빌드 산출물 (Lambda 패키지 등)
+*.zip
+dist/
+build/
+
+# 편집기 · 문서 도구 · 운영체제
+.vscode/
+.idea/
+*.iml
+.obsidian/
+.DS_Store
+Thumbs.db
+*.swp
