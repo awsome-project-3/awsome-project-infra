@@ -231,14 +231,17 @@ flowchart LR
 **백엔드 (CI/CD)**
 - [x] Lambda용 Dockerfile (AWS Lambda Python 베이스, 핸들러 `app.domains.rag.lambda_handler.handler`)
 - [x] `deploy.yml`에 Lambda 이미지 빌드 → ECR `rag-lambda` 푸시 추가
-- [ ] `deploy.yml`에 `aws lambda update-function-code` 추가 (함수 생성 후)
+- [x] `deploy.yml`에 `aws lambda update-function-code` 추가 (함수 생성 후)
 
 **인프라**
-- [ ] `runtime/lambda_rag.tf`: 함수, 프라이빗 앱 서브넷 ENI, S3 `raw/` 트리거, `image_uri` `ignore_changes`
-- [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
+- [x] 코드 작성, `plan` 확인
+- [x] `runtime/lambda_rag.tf`: 함수, 프라이빗 앱 서브넷 ENI, S3 `raw/` 트리거, `image_uri` `ignore_changes`
+- [x] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
+- [x] 새 자료 등록 스크립트: `scripts/rag/upload-material.ps1`
+- [x] 진행 기록: [build-log/08-runtime-rag-lambda.md](build-log/08-runtime-rag-lambda.md)
 
 **완료 확인**
-- [ ] 기존 학습 자료 30개를 S3에 직접 업로드 → Lambda 실행 → RDS 벡터 저장
+- [x] 기존 학습 자료 30개를 S3에 직접 업로드 → Lambda 실행 → RDS 벡터 저장
 
 ## 9단계. 자동화와 관측
 

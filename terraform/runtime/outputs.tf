@@ -22,3 +22,8 @@ output "rag_lambda_security_group_id" {
   description = "RAG Lambda 보안 그룹 ID (8단계에서 사용)"
   value       = aws_security_group.rag_lambda.id
 }
+
+output "rag_lambda_function_name" {
+  description = "RAG Lambda 함수 이름"
+  value       = aws_lambda_function.rag.function_name
+}

@@ -12,16 +12,44 @@
 - 브라우저는 Prometheus·CloudWatch를 직접 호출하지 않고 백엔드 API를 거침. 내부 주소와 AWS 권한 노출 방지
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 50, "rankSpacing": 75, "padding": 20, "diagramPadding": 24, "htmlLabels": true}, "themeVariables": {"fontSize": "15px"}}}%%
 flowchart LR
-  API["API 파드 /metrics"] --> PROM["Prometheus"]
-  K8S["노드·파드 상태"] --> PROM
-  AWS["ALB · RDS · Lambda · Bedrock"] --> CW["CloudWatch"]
-  PROM --> GRAF["Grafana"]
-  PROM --> BE["백엔드 모니터링 API"]
-  CW --> BE
-  DB["RDS<br/>비용 · 하네스 기록"] --> BE
-  BE --> UI["관리자 시스템 상태 화면"]
+  subgraph SRC["지표가 나오는 곳"]
+    API["<b>API 파드</b><br/>/metrics"]
+    K8S["<b>노드 · 파드</b><br/>CPU · 메모리"]
+    AWS["<b>AWS 서비스</b><br/>ALB · RDS · Lambda · Bedrock"]
+    DB[("<b>RDS</b><br/>비용 · 하네스 기록")]
+  end
+
+  PROM["<b>Prometheus</b><br/>클러스터 지표 수집"]
+  CW["<b>CloudWatch</b><br/>AWS 지표 수집"]
+  GRAF["<b>Grafana</b><br/>운영자용 그래프"]
+  BE["<b>백엔드 모니터링 API</b><br/>관리자 권한 확인"]
+  UI["<b>관리자 화면</b><br/>시스템 상태"]
+
+  API --> PROM
+  K8S --> PROM
+  AWS --> CW
+  PROM --> GRAF
+  PROM ==> BE
+  CW ==> BE
+  DB ==> BE
+  BE ==> UI
+
+  class API,K8S ops
+  class AWS ext
+  class DB data
+  class PROM,CW,GRAF,BE comp
+  class UI edge
+  classDef edge fill:#E6F1FB,stroke:#185FA5,color:#0C447C,stroke-width:1.5px
+  classDef ops fill:#E1F5EE,stroke:#0F6E56,color:#085041,stroke-width:1.5px
+  classDef comp fill:#EEEDFE,stroke:#534AB7,color:#3C3489,stroke-width:1.5px
+  classDef data fill:#FAEEDA,stroke:#854F0B,color:#633806,stroke-width:1.5px
+  classDef ext fill:#EFEFEF,stroke:#5E5E5E,color:#2C2C2C,stroke-width:1.5px
+  style SRC fill:#FAFAFA,stroke:#D5D5D5,color:#2C2C2C
 ```
+
+**범례** 초록 = 클러스터 · 회색 = AWS 서비스 · 주황 = 데이터 · 보라 = 수집과 처리 · 파랑 = 사용자 화면 · 굵은 선: 관리자 화면에 표시되는 경로
 
 ## 요청 사항
 

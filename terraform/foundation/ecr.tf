@@ -47,3 +47,31 @@ resource "aws_ecr_lifecycle_policy" "main" {
     ]
   })
 }
+
+# RAG Lambda 함수만 rag-lambda 이미지를 내려받을 수 있도록 허용
+data "aws_iam_policy_document" "ecr_rag_lambda" {
+  statement {
+    sid    = "LambdaImagePull"
+    effect = "Allow"
+    actions = [
+      "ecr:BatchGetImage",
+      "ecr:GetDownloadUrlForLayer",
+    ]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:sourceArn"
+      values   = ["arn:aws:lambda:${var.region}:${local.account_id}:function:${local.name_prefix}-rag-ingest"]
+    }
+  }
+}
+
+resource "aws_ecr_repository_policy" "rag_lambda" {
+  repository = aws_ecr_repository.main["rag-lambda"].name
+  policy     = data.aws_iam_policy_document.ecr_rag_lambda.json
+}
