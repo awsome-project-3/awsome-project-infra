@@ -12,6 +12,7 @@
 | 6 | [06-gitops-bootstrap.md](06-gitops-bootstrap.md) | `feature/gitops-bootstrap` | 🟢 완료 |
 | 7 | [07-frontend-backend-connect.md](07-frontend-backend-connect.md) | `feature/frontend-backend-connect` | 🟢 완료 |
 | 8 | [08-runtime-rag-lambda.md](08-runtime-rag-lambda.md) | `feature/runtime-rag-lambda` | 🟢 완료 |
+| 9 | [09-gitops-monitoring.md](09-gitops-monitoring.md) | `feature/gitops-monitoring` | 🟡 진행 중 |
 
 ## 문서 구성
 

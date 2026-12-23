@@ -251,10 +251,11 @@ flowchart LR
 - **완료되면**: 관리자 시스템 상태 화면에 실제 값 표시
 
 **필수: 모니터링과 관리자 화면 연동**
-- [ ] `gitops/monitoring`: Prometheus, Grafana
-- [ ] `runtime/observability.tf`: CloudWatch 알람 (5단계에서 이동, 관리자 화면과 같은 기준값 사용)
+- [ ] `gitops/monitoring`: Prometheus, Grafana (코드 작성 완료, 병합 후 설치)
+- [x] `runtime/observability.tf`: CloudWatch 알람 6개
 - [x] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
-- [ ] Grafana 접속 방식 결정 (외부 공개 여부)
+- [x] Grafana 접속 방식 결정: 외부 비공개, 내 PC에서만 접속
+- [ ] 장애 테스트: API 1대 종료, Redis 종료, API 2대 동시 종료
 - [ ] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
 - 시간이 부족하면 8단계보다 먼저 진행. AI 튜터는 Lambda 없이 동작
 

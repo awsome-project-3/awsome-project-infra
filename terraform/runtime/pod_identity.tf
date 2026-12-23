@@ -78,6 +78,14 @@ data "aws_iam_policy_document" "api" {
     actions   = ["cloudwatch:GetMetricData", "cloudwatch:ListMetrics"]
     resources = ["*"]
   }
+
+  # 알람 이름, 조건, 상태 변화만 조회. 생성·변경·삭제 불가
+  statement {
+    sid       = "ReadAlarms"
+    effect    = "Allow"
+    actions   = ["cloudwatch:DescribeAlarms", "cloudwatch:DescribeAlarmHistory"]
+    resources = ["arn:aws:cloudwatch:${var.region}:${data.aws_caller_identity.current.account_id}:alarm:*"]
+  }
 }
 
 resource "aws_iam_role_policy" "api" {
