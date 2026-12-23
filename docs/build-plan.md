@@ -136,22 +136,24 @@ flowchart LR
 브랜치 `feature/runtime-eks-rds`
 
 **인프라**
-- [ ] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
-- [ ] `eks.tf`: 클러스터, 노드그룹(Prometheus·Grafana 메모리 포함해 크기 결정), 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent)
-- [ ] `rds.tf`: PostgreSQL + pgvector, Single-AZ, 서브넷 그룹 AZ 2개, 자동 백업
-- [ ] `pod_identity.tf`: api(Bedrock·S3·Secrets), ALB 컨트롤러, External Secrets 권한
-- [ ] `observability.tf`: CloudWatch 로그 그룹·알람
-- [ ] `lifecycle.tf`: 종료 시 RDS 최종 스냅샷
+- [x] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
+- [x] `eks.tf`: 클러스터, 노드그룹(Prometheus·Grafana 메모리 포함해 크기 결정), 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent, ebs-csi)
+- [x] `rds.tf`: PostgreSQL + pgvector, Single-AZ, 서브넷 그룹 AZ 2개, 자동 백업
+- [x] `pod_identity.tf`: api(Bedrock·S3·Secrets), ALB 컨트롤러, External Secrets 권한
+- [x] `rds.tf`의 종료 설정: 삭제 방지, 최종 스냅샷
+- [x] 코드 작성, `plan` 확인 (생성 37, 변경 0, 삭제 0)
+- [x] `apply`, 재실행 `plan` 변경 없음
+- [x] 진행 기록: [build-log/05-runtime-eks-rds.md](build-log/05-runtime-eks-rds.md)
 
 **완료 확인**
-- [ ] `kubectl get nodes` 정상, RDS 엔드포인트 확인
-- [ ] 로컬 기준 DB 덤프 복원, 테이블별 행 수 일치, 계정 비밀번호 변경
+- [x] `kubectl get nodes` 정상, RDS 엔드포인트 확인
+- [x] 로컬 기준 DB 덤프 복원, 테이블별 행 수와 내용 일치, 앱 전용 계정 생성
 
 ## 6단계. gitops: 클러스터 배포와 백엔드 CI/CD
 
 브랜치 `feature/gitops-bootstrap`
 
-**백엔드 (CI/CD)**
+**백엔드 (CI/CD)**: 백엔드 저장소에서 별도 진행, [작업 목록](handoff/backend/backend-tasks.md)
 - [ ] `Dockerfile`, Alembic 파일(`alembic.ini`, `migrations/`) 커밋 확인
 - [ ] `.github/workflows/ci.yml`: PR마다 테스트
 - [ ] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그) → 인프라 저장소 `develop`의 `gitops/apps/api/values.yaml` 이미지 태그 갱신
@@ -164,6 +166,7 @@ flowchart LR
 - [ ] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
 - [ ] `gitops/apps/redis`: StatefulSet 1Gi, 디스크 저장(AOF), 내부 Service
 - [ ] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)
+  - Ingress 필수 설정: ALB 이름 `awsome-prod-alb`, Terraform이 만든 ALB 보안 그룹. 다른 이름은 권한 부족으로 생성 실패
 
 **완료 확인**
 - [ ] Argo CD 동기화 정상, 마이그레이션 Job 성공, ALB 생성
@@ -174,6 +177,7 @@ flowchart LR
 
 **인프라**
 - [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (HTTPS만 허용, 캐시 비활성화, SPA 라우팅 함수 미연결)
+- [ ] 외부 연결 전 테스트 계정 4개의 비밀번호 변경
 - [ ] 오리진 비밀 헤더 적용 (백엔드 헤더 검증 미들웨어 배포 후)
 
 **완료 확인**
@@ -202,7 +206,8 @@ flowchart LR
 
 **필수: 모니터링과 관리자 화면 연동**
 - [ ] `gitops/monitoring`: Prometheus, Grafana
-- [ ] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
+- [ ] `runtime/observability.tf`: CloudWatch 알람 (5단계에서 이동, 관리자 화면과 같은 기준값 사용)
+- [x] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
 - [ ] Grafana 접속 방식 결정 (외부 공개 여부)
 - [ ] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
 - 시간이 부족하면 8단계보다 먼저 진행. AI 튜터는 Lambda 없이 동작

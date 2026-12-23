@@ -12,6 +12,7 @@
 | [개발 환경](#개발-환경-추가) | prod 1개 | dev + prod | 운영 중 실험 위험, 인원 증가 | D-001, D-007 |
 | [알림과 추적](#알림과-추적) | Prometheus·Grafana만 구성 | n8n 알림, OTel 추적, `vision_alerts` 테이블 | 장애·자리 비움 알림을 자동으로 받아야 할 때 | D-008 |
 | [로그 버킷](#로그-버킷) | 없음 | 접속 기록 전용 S3 버킷 | ALB·CloudFront 접속 기록을 보관하거나 분석해야 할 때 | D-008 |
+| [이미지 취약점](#이미지-취약점-조치) | 업로드 시 자동 검사 | 기본 이미지 업데이트, 재빌드 | 발표 후 조치. 실사용자 공개 전 필수 | D-008 |
 | [Terraform 모듈](#terraform-모듈화) | 관심사별 파일 | `modules/` | 같은 코드 3회 이상 반복 | D-008 |
 
 ## NAT Gateway 2개
@@ -56,6 +57,20 @@
 - `foundation/s3_logs.tf`에 비공개 버킷 추가, 보관 기간이 지나면 자동 삭제
 - ALB 접속 기록: Ingress 설정에서 버킷 지정. CloudFront 접속 기록: `frontend/cloudfront.tf`에서 지정
 - 관리자 작업 기록(`audit_logs`)은 RDS 테이블로 저장, 로그 버킷과 무관
+
+## 이미지 취약점 조치
+
+- ECR이 이미지 업로드 시 OS 패키지를 공개 취약점 목록(CVE)과 자동 비교 (`foundation/ecr.tf`의 `scan_on_push`)
+- 2026-12-23 첫 업로드에서 기본 이미지의 OS 패키지에 CRITICAL·HIGH 발견
+- 발견 위치와 조치 순서: 백엔드 저장소 `.github/docs/deploy/decisions.md`의 "이미지 취약점 조치"
+
+**검사 결과 확인**
+
+```powershell
+aws ecr describe-image-scan-findings --repository-name awsome-prod-api --image-id imageTag=<커밋 해시> --query "imageScanFindings.findingSeverityCounts"
+```
+
+**이후 자동화 후보**: 기본 이미지 업데이트를 Dependabot으로 알림, CRITICAL 발견 시 배포 중단
 
 ## Terraform 모듈화
 - 관심사별 파일을 그대로 `modules/<이름>/`로 이동

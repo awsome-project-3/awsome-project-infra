@@ -46,7 +46,7 @@
 - **인프라**
   - [x] `foundation/network.tf`에 서브넷 6개, IGW, NAT 1개, 라우트 테이블
   - [x] 변수 `enable_nat_gateway = true`, `single_nat_gateway = true`
-  - [ ] 변수 `rds_multi_az = false`
+  - [x] 변수 `rds_multi_az = false`
 - **백엔드**: 해당 없음
 - **프론트**: 해당 없음
 
