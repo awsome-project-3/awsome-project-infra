@@ -130,6 +130,8 @@ docs: Redis 운영 방식 결정 기록
 ### 이름과 태그
 
 - 리소스 이름 `awsome-${var.env}-<리소스>` 예시 `awsome-prod-rds`
+- S3 버킷 이름 `awsome-${var.env}-<용도>-<계정ID>` 예시 `awsome-prod-frontend-<계정ID>`. 버킷 이름은 전역 유일하므로 계정 ID 추가
+- 예외: 상태 버킷은 `awsome-tfstate-<계정ID>`. 모든 환경이 공유하고 환경은 state key(`prod/...`)로 구분
 - 환경 이름은 변수(`var.env`)로 전달. 하드코딩 금지
 - 공통 태그 `Project = "awsome"`, `Environment = var.env`, `ManagedBy = "terraform"`, `Layer = "<레이어>"`
 - 공급자 `default_tags`로 일괄 적용

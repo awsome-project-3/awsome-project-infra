@@ -89,6 +89,7 @@ docs/              # 컨벤션, 구조, 의사결정, 확장 계획, 전달 사�
 ## 개발 문서
 
 - [인프라 구조와 배포 흐름](docs/architecture.md)
+- [구축 작업 목록](docs/build-plan.md)
 - [공통 개발 컨벤션](docs/conventions.md)
 - [의사결정 기록](docs/decisions/README.md)
 - [확장 계획](docs/expansion/README.md)

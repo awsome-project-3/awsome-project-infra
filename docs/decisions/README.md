@@ -11,6 +11,7 @@
 | --- | --- | --- | --- | --- |
 | [D-001](D-001-single-environment.md) | 단일 환경으로 시작 | `prod` 1개, 개발 환경은 필요 시 추가 | 🟢 | 전체 |
 | [D-007](D-007-branch-strategy.md) | 브랜치 전략과 배포 트리거 | `develop` 병합 = 운영 반영, `main` = 단계 기록 | 🟢 | 전체 |
+| [D-013](D-013-shared-aws-account.md) | 같은 계정의 타 프로젝트와 공존 기준 | OIDC 공급자·예산만 공유, 나머지 분리 | 🟢 | 인프라 |
 
 ### 인프라 코드
 
@@ -64,8 +65,10 @@ flowchart LR
   D011["D-011<br/>도메인·오리진 보호"]
   D010["D-010<br/>LLM·MCP"]
   D012["D-012<br/>RAG Lambda"]
+  D013["D-013<br/>계정 공유 기준"]
   D001 --> D007 --> D003
   D001 --> D006
+  D001 --> D013
   D001 --> D009
   D002 --> D008
   D008 --> D009
@@ -79,7 +82,7 @@ flowchart LR
   classDef data fill:#FAEEDA,stroke:#854F0B,color:#633806
   classDef deploy fill:#FBEAF0,stroke:#993556,color:#72243E
   classDef app fill:#EFEFEF,stroke:#5E5E5E,color:#2C2C2C
-  class D001,D007 ops
+  class D001,D007,D013 ops
   class D002,D003,D008 code
   class D006,D011 net
   class D004,D009 data
@@ -99,7 +102,7 @@ flowchart LR
 | D-004 | 백엔드 | Alembic 파일 커밋 | [rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md) |
 
 ## 미결정 사항
-- 리소스 이름 규칙 최종 확정 (`awsome-prod-<리소스>` 제안)
+- 해당 없음
 
 ## 작성 규칙
 - 파일명 `D-<번호>-<영문-이름>.md`, 결정 1건 = 파일 1개
