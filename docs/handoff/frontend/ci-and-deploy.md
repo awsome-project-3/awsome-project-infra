@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 작성 |
+| 상태 | 반영 완료 (룰셋의 필수 검사 설정만 남음) |
 | 대상 | 프론트 저장소 |
 | 관련 결정 | [D-003](../../decisions/D-003-terraform-change-flow.md), [D-005](../../decisions/D-005-frontend-static-deploy.md) |
 
@@ -12,10 +12,11 @@
 
 ## 요청 사항
 - [x] GitHub Secrets 2개, Variables 1개 등록 (인프라 담당 등록 완료)
-- [ ] `.github/workflows/ci.yml` 추가
-- [ ] `.github/workflows/deploy.yml` 추가
-- [ ] `develop` 병합 후 Actions 성공, 접속 주소 화면, 하위 주소 새로고침 확인
-- [ ] `develop` 룰셋에 `build` 검사 통과 필수 추가 (`ci.yml` 최초 실행 후)
+- [x] `.github/workflows/ci.yml` 추가
+- [x] `.github/workflows/deploy.yml` 추가
+- [x] `.github/dependabot.yml` 추가
+- [x] `develop` 병합 후 Actions 성공, 접속 주소 화면, 하위 주소 새로고침 확인
+- [ ] `develop` 룰셋에 `verify` 검사 통과 필수 추가 (`ci.yml` 최초 실행 후)
 
 ### GitHub Secrets와 Variables
 
@@ -59,7 +60,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -158,6 +159,44 @@ jobs:
             --paths /index.html --query Invalidation.Status --output text
 ```
 
+### `.github/dependabot.yml`
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+```
+
+- 워크플로에서 쓰는 외부 액션의 새 버전을 월 1회 확인해 PR 1개로 제안
+- npm 패키지는 대상 아님
+
+### 팀 공유 사항
+
+| 상황 | 내용 |
+| --- | --- |
+| PR 생성 | `verify` 검사 자동 실행 (lint, 타입 체크, 빌드). 실패 시 수정 후 다시 푸시 |
+| `develop` 병합 | 서비스 주소에 바로 배포. 화면 확인을 마친 변경만 병합 |
+| 배포 확인 | Actions 탭의 `Deploy` 실행 결과 확인 |
+| 배포 후 문제 발생 | 해당 PR을 Revert해 병합하면 이전 코드로 다시 배포 |
+| Node 버전 변경 | `package.json`의 `engines.node`만 수정. 워크플로가 같은 값 사용 |
+| Dependabot PR | `verify` 통과와 변경 내용 확인 후 병합 |
+
+### 워크플로 설계 기준
+
+| 설정 | 이유 |
+| --- | --- |
+| GitHub OIDC 임시 권한 | Access Key를 저장하지 않아 유출 대상 없음 |
+| 빌드와 배포 작업 분리 | 외부 패키지가 실행되는 빌드에 AWS 권한 미부여 |
+| 외부 액션을 커밋 해시로 고정 | 태그가 다른 코드로 바뀌어도 영향 없음 |
+| 검사 이름 `verify`, 배포용 빌드 이름 `build` | 이름이 같으면 필수 검사 지정 시 구분 불가 |
+| 배포 순차 실행 | 동시 병합 시 배포 충돌 방지 |
+
 ### 캐시 기준
 
 | 파일 | `Cache-Control` | 이유 |
@@ -169,11 +208,11 @@ jobs:
 ### 주의 사항
 - `aws s3 sync`에 `--delete` 사용 금지: 배포 역할에 삭제 권한 없음
 - `VITE_*` 값은 빌드 결과물에 공개되므로 비밀값 사용 금지
-- API 호출은 현재 코드의 상대 경로 `/api` 유지. CloudFront `/api/*` 연결 전(7단계)까지 배포 화면에서 API 호출 불가
+- API 호출은 현재 코드의 상대 경로 `/api` 유지. `/api/*`는 백엔드 미구축으로 7단계에서 연결 예정이며, 그전까지 배포 화면에서 로그인 등 API 기능 사용 불가
 
 ## 인프라 측 준비 사항
 - [x] 버킷, CloudFront, 배포 역할 생성
 - [x] 배포 역할의 허용·거부 권한 확인 (IAM 정책 시뮬레이터)
 - [x] 프론트 `develop` 임시 복제본에서 `npm ci`, lint, 빌드 통과
 - [x] 업로드 명령 3개 `--dryrun` 확인: 빌드 결과 207개 파일 모두 포함
-- [ ] GitHub Actions의 실제 역할 인증과 배포: 워크플로 추가 후 확인
+- [x] GitHub Actions의 실제 역할 인증과 배포, 로그의 계정 ID·버킷 이름 가림 확인 (2026-12-23)

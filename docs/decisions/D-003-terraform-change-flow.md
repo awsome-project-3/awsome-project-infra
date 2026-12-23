@@ -64,7 +64,7 @@ flowchart LR
 - **백엔드**
   - [ ] CI에서 `awsome-prod-backend-ci` 역할 사용, Access Key 저장 금지
 - **프론트**
-  - [ ] CI에서 `awsome-prod-frontend-deploy` 역할 사용, Access Key 저장 금지
+  - [x] CI에서 `awsome-prod-frontend-deploy` 역할 사용, Access Key 저장 금지
 
 ## 5. 전환 조건
 
