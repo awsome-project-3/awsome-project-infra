@@ -57,7 +57,7 @@ sequenceDiagram
 ## 인프라 측 준비 사항
 - Secrets Manager에 비밀값 생성 (`foundation/secrets.tf`)
 - External Secrets로 API 파드 환경 변수 `ORIGIN_VERIFY_SECRET` 주입
-- CloudFront `/api/*` 오리진에 커스텀 헤더 `X-Origin-Verify` 추가, HTTPS 요청만 허용
+- CloudFront `/api/*` 요청에 `X-Origin-Verify` 헤더 추가 ([D-014](../../decisions/D-014-origin-secret-delivery.md)), HTTPS 요청만 허용
 - ALB 헬스 체크 경로를 제외 경로와 일치
 
 ## 적용 순서

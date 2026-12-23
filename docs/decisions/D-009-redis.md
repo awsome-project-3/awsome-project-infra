@@ -37,10 +37,10 @@
 ## 4. 영향
 
 - **인프라**
-  - [ ] `gitops/apps/redis` StatefulSet·Service 작성, AOF 활성화
-  - [ ] 파드 재시작 후 데이터 유지 확인
+  - [x] `gitops/apps/redis` StatefulSet·Service 작성, AOF 활성화
+  - [x] 파드 재시작 후 데이터 유지 확인
 - **백엔드**
-  - [ ] `AUTH_REDIS_URL`, `EXAM_REDIS_URL`을 내부 Service 주소로 설정 (DB 번호로 구분)
+  - [x] `AUTH_REDIS_URL`, `EXAM_REDIS_URL`을 내부 Service 주소로 설정 (DB 번호로 구분)
 - **프론트**: 해당 없음
 
 ## 5. 전환 조건

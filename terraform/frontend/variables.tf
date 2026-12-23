@@ -40,3 +40,9 @@ variable "github_frontend_repo" {
     id   = 1500382756
   }
 }
+
+variable "enable_api_origin" {
+  description = "/api/*를 ALB로 연결. 클러스터를 종료하기 전에 false로 apply"
+  type        = bool
+  default     = true
+}

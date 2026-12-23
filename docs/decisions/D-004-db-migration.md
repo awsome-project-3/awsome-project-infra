@@ -115,8 +115,8 @@ flowchart LR
 - **인프라**
   - [x] RDS 생성 후 로컬 기준 DB 덤프를 1회 복원, 테이블별 행 수 비교
   - [ ] 덤프 파일은 Git 제외 위치에 보관, 복원 후 계정 비밀번호 변경
-  - [ ] `gitops/apps/api/templates/migration-job.yaml` 작성 (API와 같은 이미지)
-  - [ ] `DATABASE_URL`을 External Secrets로 주입
+  - [x] `gitops/apps/api/templates/migration-job.yaml` 작성 (API와 같은 이미지)
+  - [x] `DATABASE_URL`을 External Secrets로 주입
 - **백엔드**
   - [x] `alembic.ini`, `migrations/env.py`, 리비전 파일 `0001`~`0007` 커밋
   - [x] 첫 리비전에 `CREATE EXTENSION IF NOT EXISTS vector`

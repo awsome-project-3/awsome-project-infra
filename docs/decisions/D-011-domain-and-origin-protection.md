@@ -57,11 +57,11 @@
 - **인프라**
   - [x] `runtime/security_groups.tf`에 ALB 보안 그룹 (CloudFront prefix list)
   - [x] `foundation/secrets.tf`에 오리진 헤더 비밀값
-  - [ ] External Secrets로 `ORIGIN_VERIFY_SECRET` 주입
-  - [ ] CloudFront `/api/*` 오리진에 커스텀 헤더 추가 (백엔드 배포 후)
-  - [ ] CloudFront `/api/*`는 HTTPS만 허용 (`https-only`)
+  - [x] External Secrets로 `ORIGIN_VERIFY_SECRET` 주입
+  - [x] CloudFront `/api/*` 요청에 비밀 헤더 추가. 전달 방식은 [D-014](D-014-origin-secret-delivery.md)
+  - [x] CloudFront `/api/*`는 HTTPS만 허용 (`https-only`)
 - **백엔드**
-  - [ ] 헤더 검증 미들웨어와 HTTPS 인정 처리. 로그인에 필요하므로 6단계 API 배포에 포함 → [handoff/backend/origin-verify-header.md](../handoff/backend/origin-verify-header.md)
+  - [x] 헤더 검증 미들웨어와 HTTPS 인정 처리. 로그인에 필요하므로 6단계 API 배포에 포함 → [handoff/backend/origin-verify-header.md](../handoff/backend/origin-verify-header.md)
 - **프론트**: 해당 없음
 
 ## 5. 전환 조건

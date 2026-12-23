@@ -20,7 +20,7 @@
 | 4 | `feature/foundation-network` | 네트워크, ECR, 콘텐츠 S3, Secrets | NAT 고정비 시작 |
 | 5 | `feature/runtime-eks-rds` | EKS, RDS, 보안 그룹, 파드 권한 | EKS·RDS 비용 시작 |
 | 6 | `feature/gitops-bootstrap` | Argo CD, platform, redis, api, 백엔드 CI/CD | - |
-| 7 | `feature/frontend-api-origin` | CloudFront `/api/*` → ALB 연결 | - |
+| 7 | `feature/frontend-backend-connect` | 프론트와 백엔드 연결 (CloudFront `/api/*` → ALB) | - |
 | 8 | `feature/runtime-rag-lambda` | RAG Lambda, Lambda CI/CD | 사용량만큼 |
 | 9 | `feature/gitops-monitoring`, `feature/ci-terraform` | Prometheus·Grafana와 관리자 화면 연동, Terraform 자동 apply | 노드 자원 |
 
@@ -29,7 +29,7 @@
 flowchart LR
   S1["1 · bootstrap"] --> S2["2 · OIDC"] --> S3["3 · frontend<br/>+ 프론트 CI/CD"]
   S3 --> S4["4 · network"] --> S5["5 · EKS · RDS"] --> S6["6 · gitops<br/>+ 백엔드 CI/CD"]
-  S6 --> S7["7 · API 연결"] --> S8["8 · RAG Lambda"] --> S9["9 · 자동화 · 관측"]
+  S6 --> S7["7 · 프론트·백엔드<br/>연결"] --> S8["8 · RAG Lambda"] --> S9["9 · 자동화 · 관측"]
   classDef low fill:#E1F5EE,stroke:#0F6E56,color:#085041
   classDef cost fill:#FAEEDA,stroke:#854F0B,color:#633806
   class S1,S2,S3 low
@@ -43,6 +43,9 @@ flowchart LR
 ## 1단계. bootstrap: Terraform 상태 저장소
 
 브랜치 `feature/bootstrap-state`
+
+- **목적**: Terraform이 만든 리소스 기록을 안전하게 보관할 곳 준비
+- **완료되면**: 이후 모든 단계에서 같은 기록을 사용
 
 **인프라**
 - [x] 로컬 준비: AWS CLI 로그인, Terraform 1.10 이상 설치
@@ -62,6 +65,9 @@ flowchart LR
 
 브랜치 `feature/foundation-oidc`
 
+- **목적**: GitHub Actions가 비밀 키 없이 AWS를 사용할 수 있게 함
+- **완료되면**: 키를 저장하지 않는 CI 인증
+
 **인프라**
 - [x] `foundation/backend.tf`: state 위치 `prod/foundation`, S3 네이티브 잠금(`use_lockfile`)
 - [x] `foundation/versions.tf`, `variables.tf`, `outputs.tf`: 공급자 버전, `env`, 공통 태그
@@ -75,6 +81,9 @@ flowchart LR
 ## 3단계. frontend: 정적 배포와 프론트 CI/CD
 
 브랜치 `feature/frontend-cloudfront`, `feature/frontend-deploy-docs`(배포 확인 기록)
+
+- **목적**: 프론트 화면을 인터넷에 공개하고 자동 배포 구성
+- **완료되면**: 사이트 주소로 화면 접속 가능. API 기능은 7단계 이후 동작
 
 **인프라**
 - [x] `frontend/s3.tf`: 비공개 프론트 버킷
@@ -113,6 +122,9 @@ flowchart LR
 
 브랜치 `feature/foundation-network`
 
+- **목적**: 서버와 DB를 놓을 네트워크와 이미지·자료·비밀값 보관 장소 준비
+- **완료되면**: 클러스터를 종료해도 유지되는 기반 완성
+
 **시작 전 확인**
 - [x] 백엔드 이미지 준비 일정 확인 (NAT 고정비 시작, 6단계에서 API 이미지 필요)
 - [x] 백엔드 전달 문서 공유: [handoff/backend/](handoff/README.md)
@@ -124,7 +136,7 @@ flowchart LR
 - [x] `s3_content.tf`: 콘텐츠 버킷 (`raw/` 이벤트 대상)
 - [x] `secrets.tf`: DB, JWT, OpenAI 키, 오리진 헤더 비밀값 그릇
 - [x] `github_oidc.tf`: `awsome-prod-backend-ci` 역할 추가 (ECR 푸시)
-- [ ] 비밀값 실제 값은 사용하는 단계(5~7단계)에서 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
+- [x] 비밀값 실제 값은 사용하는 단계(5~7단계)에서 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
 - [x] 코드 작성, `plan` 확인 (생성 39, 변경 0, 삭제 0)
 - [x] `apply`, 재실행 `plan` 변경 없음
 - [x] 진행 기록: [build-log/04-foundation-network.md](build-log/04-foundation-network.md)
@@ -135,6 +147,9 @@ flowchart LR
 ## 5단계. runtime: 컴퓨팅과 데이터
 
 브랜치 `feature/runtime-eks-rds`
+
+- **목적**: 백엔드를 실행할 서버와 운영 DB 준비
+- **완료되면**: 로컬과 같은 데이터를 가진 운영 DB 사용 가능
 
 **인프라**
 - [x] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
@@ -154,6 +169,9 @@ flowchart LR
 
 브랜치 `feature/gitops-bootstrap`
 
+- **목적**: 백엔드 API를 배포하고 이후 변경이 자동 반영되게 함
+- **완료되면**: API가 클러스터에서 실행. 외부에서는 아직 접속 불가
+
 **백엔드 (CI/CD)**: 백엔드 저장소에서 별도 진행, [작업 목록](handoff/backend/backend-tasks.md)
 - [x] `Dockerfile`, Alembic 파일(`alembic.ini`, `migrations/` `0001`~`0007`) 커밋 확인
 - [x] `.github/workflows/ci.yml`: PR마다 테스트, 마이그레이션, 이미지 빌드 확인
@@ -166,34 +184,49 @@ flowchart LR
 
 **인프라**
 - [x] 코드 작성, 차트 렌더링과 모의 적용 확인
-- [ ] Secrets Manager 보관함 4개에 값 저장
-- [ ] Argo CD 설치와 루트 앱 등록 (최초 1회 `gitops/argocd/install/install.ps1`)
-- [ ] 진행 기록: [build-log/06-gitops-bootstrap.md](build-log/06-gitops-bootstrap.md)
-- [ ] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
-- [ ] `gitops/apps/redis`: StatefulSet 1Gi, 디스크 저장(AOF), 내부 Service
-- [ ] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)
+- [x] Secrets Manager 보관함 4개에 값 저장
+- [x] Argo CD 설치와 루트 앱 등록 (최초 1회 `gitops/argocd/install/install.ps1`)
+- [x] 진행 기록: [build-log/06-gitops-bootstrap.md](build-log/06-gitops-bootstrap.md)
+- [x] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
+- [x] `gitops/apps/redis`: StatefulSet 1Gi, 디스크 저장(AOF), 내부 Service
+- [x] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)
   - Ingress 필수 설정: ALB 이름 `awsome-prod-alb`, Terraform이 만든 ALB 보안 그룹. 다른 이름은 권한 부족으로 생성 실패
 
 **완료 확인**
-- [ ] Argo CD 동기화 정상, 마이그레이션 Job 성공, ALB 생성
+- [x] Argo CD 동기화 정상, 마이그레이션 Job 성공, ALB 생성
 
-## 7단계. frontend 갱신: API 연결
+## 7단계. 프론트와 백엔드 연결
 
-브랜치 `feature/frontend-api-origin`
+브랜치 `feature/frontend-backend-connect`
+
+- **목적**: 따로 배포된 프론트와 백엔드를 하나의 사이트 주소로 연결
+- **완료되면**: 실제 사이트에서 로그인, 강의, 튜터, 모의시험 사용 가능
+- 프론트와 백엔드 코드는 변경 없음. 프론트가 이미 `/api` 경로로 요청하므로 CloudFront 설정만 추가
+
+| 요청 | 연결 전 | 연결 후 |
+| --- | --- | --- |
+| 사이트 화면 | CloudFront → S3 | 동일 |
+| `/api/*` | CloudFront → S3 (API 기능 동작 안 함) | CloudFront → ALB → 백엔드 API |
 
 **인프라**
-- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (HTTPS만 허용, 캐시 비활성화, SPA 라우팅 함수 미연결)
-- [ ] 외부 연결 전 테스트 계정 4개의 비밀번호 변경
-- [ ] 오리진 비밀 헤더 적용 (백엔드 헤더 검증 미들웨어 배포 후)
+- [x] 코드 작성, `plan` 확인 (생성 2, 변경 3, 삭제 0)
+- [x] `frontend/cloudfront.tf`: `/api/*` 동작 추가 (HTTPS만 허용, 캐시 비활성화, SPA 라우팅 함수 미연결). ALB는 이름으로 조회
+- [x] `frontend/api_origin.tf`: 비밀 헤더 함수와 KeyValueStore ([D-014](decisions/D-014-origin-secret-delivery.md))
+- [ ] 발표 후 테스트 계정 정리 (비밀번호 변경 또는 비활성화)
+- [x] `apply` 후 `sync-origin-secret.ps1`로 비밀 헤더 값 저장
+- [x] 진행 기록: [build-log/07-frontend-backend-connect.md](build-log/07-frontend-backend-connect.md)
 
 **완료 확인**
-- [ ] 브라우저 → CloudFront → ALB → FastAPI 호출 정상
-- [ ] ALB 주소로 직접 요청 시 차단
-- [ ] 운영 주소에서 로그인 성공
+- [x] 브라우저 → CloudFront → ALB → FastAPI 호출 정상
+- [x] ALB 주소로 직접 요청 시 차단
+- [x] 운영 주소에서 로그인 성공
 
 ## 8단계. RAG Lambda
 
 브랜치 `feature/runtime-rag-lambda`
+
+- **목적**: 학습 자료를 S3에 올리면 자동으로 튜터가 검색할 수 있게 처리
+- **완료되면**: API 서버와 분리된 자료 처리
 
 **백엔드 (CI/CD)**
 - [x] Lambda용 Dockerfile (AWS Lambda Python 베이스, 핸들러 `app.domains.rag.lambda_handler.handler`)
@@ -210,6 +243,9 @@ flowchart LR
 ## 9단계. 자동화와 관측
 
 브랜치 `feature/gitops-monitoring`, `feature/ci-terraform`
+
+- **목적**: 서비스 상태를 실제 값으로 확인하고 인프라 변경 자동화
+- **완료되면**: 관리자 시스템 상태 화면에 실제 값 표시
 
 **필수: 모니터링과 관리자 화면 연동**
 - [ ] `gitops/monitoring`: Prometheus, Grafana
