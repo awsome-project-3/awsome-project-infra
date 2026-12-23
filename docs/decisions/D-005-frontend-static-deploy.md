@@ -34,13 +34,13 @@
 ## 4. 영향
 
 - **인프라**
-  - [ ] `terraform/frontend`에 버킷, CloudFront, OAC, SPA 함수, 배포 역할
+  - [x] `terraform/frontend`에 버킷, CloudFront, OAC, SPA 함수, 배포 역할
   - [ ] `/api/*` 동작 → ALB 오리진, 캐시 비활성화, 비밀 헤더 (D-011)
-  - [ ] 출력값(버킷 이름, 배포 ID, 역할 ARN) 프론트 저장소에 전달
+  - [x] 출력값(버킷 이름, 배포 ID, 역할 ARN) 프론트 저장소에 전달
 - **백엔드**: 해당 없음
 - **프론트**
   - [ ] `develop` 병합 시 빌드 → `s3 sync` → `/index.html` 무효화 워크플로
-  - [ ] API 주소 상대경로 `/api` 사용
+  - [x] API 주소 상대경로 `/api` 사용
   - [ ] `VITE_*`에 비밀값 금지
 
 ## 5. 전환 조건

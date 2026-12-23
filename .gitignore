@@ -84,3 +84,7 @@ secrets.yml
 dump*.sql
 .npmrc
 .netrc
+
+# Claude Code 개인 설정
+CLAUDE.local.md
+.claude/settings.local.json
