@@ -58,7 +58,7 @@ flowchart LR
 
 - **인프라**
   - [ ] `foundation/github_oidc.tf`에 기존 OIDC 공급자 조회([D-013](D-013-shared-aws-account.md))와 `tf-plan` 역할 (`backend-ci`는 6단계, `tf-apply`는 9단계에서 생성)
-  - [ ] `frontend/deploy_role.tf`에 `frontend-deploy` 역할
+  - [x] `frontend/deploy_role.tf`에 `frontend-deploy` 역할
   - [ ] `terraform-plan.yml`, `terraform-apply.yml` 작성 (2단계 전환 시)
   - [ ] 루트 계정 MFA, AWS Budgets 알림(50·80·100%)
 - **백엔드**

@@ -77,28 +77,32 @@ flowchart LR
 브랜치 `feature/frontend-cloudfront`
 
 **인프라**
-- [ ] `frontend/s3.tf`: 비공개 프론트 버킷
-- [ ] `frontend/cloudfront.tf`: 배포, OAC, 기본 인증서, SPA 라우팅 함수 (`/api/*`는 ALB 생성 전까지 미생성)
-- [ ] `frontend/deploy_role.tf`: 프론트 저장소 `develop` 전용 배포 역할
-- [ ] `frontend/outputs.tf`: 버킷 이름, 배포 ID, 역할 ARN, CloudFront 주소
+- [x] `frontend/s3.tf`: 비공개 프론트 버킷
+- [x] `frontend/cloudfront.tf`: 배포, OAC, 기본 인증서, SPA 라우팅 함수 (`/api/*`는 ALB 생성 전까지 미생성)
+- [x] `frontend/deploy_role.tf`: 프론트 저장소 `develop` 전용 배포 역할
+- [x] `frontend/outputs.tf`: 버킷 이름, 배포 ID, 역할 ARN, CloudFront 주소
+- [x] 진행 기록: [build-log/03-frontend.md](build-log/03-frontend.md)
 - [ ] (선택) `.github/workflows/terraform-plan.yml`: PR마다 `fmt` · `validate` · `plan`
 
 **프론트 (CI/CD)**
-- [ ] GitHub Variables 등록 (Settings → Secrets and variables → Actions → Variables)
-  - `AWS_DEPLOY_ROLE_ARN`, `FRONTEND_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`
+- [x] 전달 문서 작성: [handoff/frontend/ci-and-deploy.md](handoff/frontend/ci-and-deploy.md)
+- [x] GitHub Secrets·Variables 등록 (Settings → Secrets and variables → Actions)
+  - Secrets: `AWS_DEPLOY_ROLE_ARN`, `FRONTEND_BUCKET` (계정 ID 포함, 공개 로그 노출 방지)
+  - Variables: `CLOUDFRONT_DISTRIBUTION_ID`
+  - `terraform output` 값을 `gh secret set`, `gh variable set`의 `--body`로 바로 전달
 - [ ] `.github/workflows/ci.yml`: PR마다 `npm ci` → lint → 타입 체크 → `vite build` (AWS 권한 없음)
 - [ ] `.github/workflows/deploy.yml`: `develop` push 시
   - 빌드
   - OIDC로 배포 역할 사용 (`permissions: id-token: write`)
   - 해시 파일 업로드 `Cache-Control: public, max-age=31536000, immutable`
-  - `index.html` 업로드 `Cache-Control: no-cache`
+  - `index.html`과 해시 없는 파일(`models/` 등) 업로드 `Cache-Control: no-cache`
   - CloudFront `/index.html` 무효화
   - `concurrency`로 동시 배포 방지
-- [ ] 빌드 설정: `VITE_API_BASE_URL=/api`, `VITE_*`에 비밀값 금지
+- [ ] 빌드 설정: API는 코드의 상대 경로 `/api` 사용(별도 변수 불필요), `VITE_*`에 비밀값 금지
 - [ ] 룰셋: `develop` Squash, `main` Merge commit, 조직 관리자 우회(PR 전용)
 
 **완료 확인**
-- [ ] 테스트용 `index.html` 업로드 후 CloudFront 주소 접속
+- [x] 테스트용 `index.html` 업로드 후 CloudFront 주소 접속, 하위 주소 새로고침, S3 직접 접근 차단
 - [ ] `develop` 머지 시 자동 배포, 하위 경로 새로고침 시 404 없음
 
 ## 4단계. foundation (2차): 네트워크와 장수명 리소스
