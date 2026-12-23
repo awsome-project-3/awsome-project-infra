@@ -99,7 +99,6 @@ grafana:
     dashboards:
       reloadURL: http://localhost:3000/api/admin/grafana/api/admin/provisioning/dashboards/reload
     datasources:
-      initDatasources: true # Grafana가 시작하기 전에 데이터 연결 준비
       reloadURL: http://localhost:3000/api/admin/grafana/api/admin/provisioning/datasources/reload
   additionalDataSources:
     # AWS 권한은 Pod Identity로 받음 (terraform/runtime/pod_identity.tf의 grafana)
