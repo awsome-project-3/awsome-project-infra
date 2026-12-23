@@ -1,0 +1,590 @@
+# AWS 서비스 지표 대시보드. 관리자 화면의 CloudWatch 버튼으로 열림
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-awsome-aws
+  labels:
+    grafana_dashboard: "1"
+data:
+  awsome-aws.json: |
+    {
+      "uid": "awsome-aws",
+      "title": "AWSome AWS 서비스 (CloudWatch)",
+      "timezone": "Asia/Seoul",
+      "refresh": "1m",
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
+      "schemaVersion": 39,
+      "templating": {
+        "list": [
+          {
+            "name": "alb",
+            "type": "query",
+            "hide": 2,
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "refresh": 1,
+            "regex": "/^app\\/awsome-prod-alb\\/.*/",
+            "includeAll": false,
+            "multi": false,
+            "query": {
+              "queryType": "dimensionValues",
+              "region": "ap-northeast-2",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HealthyHostCount",
+              "dimensionKey": "LoadBalancer",
+              "dimensionFilters": {},
+              "refId": "V"
+            }
+          },
+          {
+            "name": "target",
+            "type": "query",
+            "hide": 2,
+            "datasource": {
+              "type": "cloudwatch",
+              "uid": "cloudwatch"
+            },
+            "refresh": 1,
+            "regex": "",
+            "includeAll": false,
+            "multi": false,
+            "query": {
+              "queryType": "dimensionValues",
+              "region": "ap-northeast-2",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HealthyHostCount",
+              "dimensionKey": "TargetGroup",
+              "dimensionFilters": {
+                "LoadBalancer": "$alb"
+              },
+              "refId": "V"
+            }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "title": "ALB 요청 수",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 0,
+            "x": 0
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "RequestCount",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb"
+              },
+              "matchExact": true,
+              "label": "요청",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "ALB 5xx 오류",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 0,
+            "x": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HTTPCode_Target_5XX_Count",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb"
+              },
+              "matchExact": true,
+              "label": "API 응답",
+              "id": "",
+              "expression": ""
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HTTPCode_ELB_5XX_Count",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb"
+              },
+              "matchExact": true,
+              "label": "ALB 응답",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "ALB 정상 대상",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 0,
+            "x": 16
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "HealthyHostCount",
+              "statistic": "Minimum",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb",
+                "TargetGroup": "$target"
+              },
+              "matchExact": true,
+              "label": "정상",
+              "id": "",
+              "expression": ""
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "UnHealthyHostCount",
+              "statistic": "Maximum",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb",
+                "TargetGroup": "$target"
+              },
+              "matchExact": true,
+              "label": "비정상",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "ALB 응답 시간 p95",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 8,
+            "x": 0
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/ApplicationELB",
+              "metricName": "TargetResponseTime",
+              "statistic": "p95",
+              "period": "",
+              "dimensions": {
+                "LoadBalancer": "$alb"
+              },
+              "matchExact": true,
+              "label": "p95",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "RDS CPU",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 8,
+            "x": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/RDS",
+              "metricName": "CPUUtilization",
+              "statistic": "Average",
+              "period": "",
+              "dimensions": {
+                "DBInstanceIdentifier": "awsome-prod-rds"
+              },
+              "matchExact": true,
+              "label": "CPU",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "RDS 연결 수",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 8,
+            "x": 16
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/RDS",
+              "metricName": "DatabaseConnections",
+              "statistic": "Average",
+              "period": "",
+              "dimensions": {
+                "DBInstanceIdentifier": "awsome-prod-rds"
+              },
+              "matchExact": true,
+              "label": "연결",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "RDS 남은 저장 공간",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 16,
+            "x": 0
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "bytes",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/RDS",
+              "metricName": "FreeStorageSpace",
+              "statistic": "Minimum",
+              "period": "",
+              "dimensions": {
+                "DBInstanceIdentifier": "awsome-prod-rds"
+              },
+              "matchExact": true,
+              "label": "남은 공간",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "RAG Lambda 실행과 오류",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 16,
+            "x": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/Lambda",
+              "metricName": "Invocations",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "FunctionName": "awsome-prod-rag-ingest"
+              },
+              "matchExact": true,
+              "label": "실행",
+              "id": "",
+              "expression": ""
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/Lambda",
+              "metricName": "Errors",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "FunctionName": "awsome-prod-rag-ingest"
+              },
+              "matchExact": true,
+              "label": "오류",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "title": "Bedrock Titan 호출",
+          "type": "timeseries",
+          "datasource": {
+            "type": "cloudwatch",
+            "uid": "cloudwatch"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "y": 16,
+            "x": 16
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "custom": {
+                "spanNulls": true,
+                "showPoints": "auto"
+              }
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "cloudwatch",
+                "uid": "cloudwatch"
+              },
+              "queryMode": "Metrics",
+              "metricQueryType": 0,
+              "metricEditorMode": 0,
+              "region": "default",
+              "namespace": "AWS/Bedrock",
+              "metricName": "Invocations",
+              "statistic": "Sum",
+              "period": "",
+              "dimensions": {
+                "ModelId": "amazon.titan-embed-text-v2:0"
+              },
+              "matchExact": true,
+              "label": "임베딩",
+              "id": "",
+              "expression": ""
+            }
+          ]
+        }
+      ]
+    }

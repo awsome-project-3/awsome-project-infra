@@ -254,9 +254,10 @@ flowchart LR
 - [x] `gitops/monitoring`: Prometheus, Grafana
 - [x] `runtime/observability.tf`: CloudWatch 알람 6개
 - [x] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
-- [x] Grafana 접속 방식 결정: 외부 비공개, 내 PC에서만 접속
+- [x] Grafana 접속 방식 결정: 관리자 로그인 확인 후 백엔드가 읽기 전용으로 중계 ([D-015](decisions/D-015-grafana-access.md))
+- [ ] Grafana·CloudWatch 그래프를 운영 사이트에서 확인
 - [ ] 장애 테스트: API 1대 종료, Redis 종료, API 2대 동시 종료
-- [ ] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
+- [x] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
 - 시간이 부족하면 8단계보다 먼저 진행. AI 튜터는 Lambda 없이 동작
 
 **자동화**

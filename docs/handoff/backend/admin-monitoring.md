@@ -7,7 +7,7 @@
 | 관련 결정 | [D-008](../../decisions/D-008-repository-structure.md), [D-010](../../decisions/D-010-llm-mcp-in-process.md) |
 
 ## 배경
-- 기존 `/admin/monitoring` 화면은 예시 값만 표시. 2026-12-24 백엔드 API 병합, 프론트는 API 배포 후 병합
+- 기존 `/admin/monitoring` 화면은 예시 값만 표시. 2026-12-24 실제 값 연동 완료
 - 지표는 서비스와 분리된 포트로 제공. 로드밸런서가 연결하지 않아 외부 접근 불가
 - 브라우저는 Prometheus·CloudWatch를 직접 호출하지 않고 백엔드 API를 거침. 내부 주소와 AWS 권한 노출 방지
 
@@ -62,7 +62,7 @@ flowchart LR
 - [x] `api.ts`를 실제 API 호출로 교체, `mockData.ts` 삭제
 - [x] 실제 구성에 맞게 수정: `litellm`·`mcp`는 별도 파드가 아닌 API 파드 내부 실행, 현재 튜터 모델은 OpenAI
 - [x] 모든 영역을 실제 값으로 연결. 알림 발송 관련 항목은 제거
-- [x] Grafana는 외부 비공개로 결정. `VITE_GRAFANA_URL`은 비워 둠
+- [x] Grafana·CloudWatch 버튼은 백엔드 중계로 연결 ([D-015](../../decisions/D-015-grafana-access.md))
 
 ## 연동 범위
 

@@ -2,7 +2,7 @@
 image:
   registry: "" # Argo CD가 전달 (계정 ID 포함)
   repository: awsome-prod-api
-  tag: 8b508261ee145f760f48109b65e905b69ce226a6
+  tag: 989664756970fc1d13375cdb83c86eed59a79c6e
 
 replicas: 2
 port: 8000 # terraform/runtime의 api_port와 같아야 함
@@ -24,6 +24,7 @@ env:
   RAG_COURSE_CODE: AWS-SAA
   RAG_PROCESSING_MODE: event # API는 등록과 S3 업로드까지만, 처리는 RAG Lambda가 담당
   PROMETHEUS_URL: http://monitoring-prometheus.monitoring:9090 # 관리자 시스템 상태 화면
+  GRAFANA_URL: http://grafana.monitoring # 관리자에게만 읽기 전용으로 중계 (D-015)
 
 # 환경 변수 이름: Secrets Manager 보관함 이름
 secrets:
