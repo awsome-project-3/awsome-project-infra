@@ -1,0 +1,2 @@
+# CloudFront 함수는 줄바꿈까지 배포본과 비교되므로 LF로 고정 (OS별 plan 차이 방지)
+terraform/frontend/functions/*.js text eol=lf
