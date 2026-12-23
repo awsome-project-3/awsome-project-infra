@@ -94,3 +94,11 @@ variable "rag_lambda_initial_tag" {
   type        = string
   default     = "0152c376a8d468f7f8d44f677180c352604516db"
 }
+
+# 관측
+
+variable "enable_alb_alarms" {
+  description = "ALB 알람 생성. ALB는 Argo CD가 만들므로 클러스터를 새로 만들 때는 false로 시작"
+  type        = bool
+  default     = true
+}

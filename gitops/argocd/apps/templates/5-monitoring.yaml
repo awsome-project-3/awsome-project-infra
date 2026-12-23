@@ -1,0 +1,28 @@
+# Prometheus와 Grafana. API보다 나중에 배포해 모니터링 문제가 서비스 배포를 막지 않도록 함
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.9.4
+      helm:
+        releaseName: monitoring
+        valueFiles:
+          - $values/gitops/monitoring/values.yaml
+    - repoURL: {{ .Values.repoURL }}
+      targetRevision: {{ .Values.revision }}
+      ref: values
+    - repoURL: {{ .Values.repoURL }}
+      targetRevision: {{ .Values.revision }}
+      path: gitops/monitoring/dashboards
+  destination:
+    {{- include "app.destination" "monitoring" | nindent 4 }}
+  syncPolicy:
+    {{- include "app.syncPolicy" . | nindent 4 }}

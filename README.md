@@ -50,7 +50,7 @@ AWSome은 AWS를 공부하는 학습자가 AI 튜터에게 궁금한 점을 질�
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-0868CD?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Amazon ECR](https://img.shields.io/badge/Amazon%20ECR-B45309?style=for-the-badge)
 
-### Observability (관측 단계)
+### Observability
 
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-3B51A0?style=for-the-badge&logo=opentelemetry&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)

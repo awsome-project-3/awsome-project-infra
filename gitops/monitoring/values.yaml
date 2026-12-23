@@ -1,0 +1,167 @@
+# Prometheus와 Grafana 설치값 (kube-prometheus-stack)
+# 외부에 공개하지 않음. 접속: kubectl port-forward -n monitoring svc/grafana 3000:80
+fullnameOverride: monitoring
+
+# 알림 발송은 n8n과 함께 확장. 알람 상태는 Prometheus와 관리자 화면에서 확인
+alertmanager:
+  enabled: false
+
+# EKS는 제어 영역을 AWS가 관리해 수집할 수 없음
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+defaultRules:
+  rules:
+    alertmanager: false
+    etcd: false
+    kubeControllerManager: false
+    kubeProxy: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    windows: false
+
+prometheusOperator:
+  # 설정 문법 검사용 웹훅. 병합 전 검사로 대신하고 인증서 관리를 줄임
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s # 장애와 복구 시점을 그래프에서 구분
+    evaluationInterval: 15s
+    retention: 7d
+    retentionSize: 8GB
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+    resources:
+      requests: { cpu: 100m, memory: 512Mi }
+      limits: { memory: 1536Mi }
+  additionalPodMonitors:
+    # API 지표. 외부로 연결되지 않은 별도 포트 사용
+    - name: api
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: api
+      namespaceSelector:
+        matchNames: [awsome]
+      podMetricsEndpoints:
+        - port: metrics
+    - name: argocd
+      selector:
+        matchLabels:
+          app.kubernetes.io/part-of: argocd
+      namespaceSelector:
+        matchNames: [argocd]
+      podMetricsEndpoints:
+        - port: metrics
+
+grafana:
+  fullnameOverride: grafana
+  testFramework:
+    enabled: false
+  defaultDashboardsTimezone: Asia/Seoul
+  # 저장소에 비밀번호를 쓰지 않음. create-grafana-login.ps1이 무작위 값으로 생성
+  admin:
+    existingSecret: grafana-login
+  # 대시보드는 Git에서 관리하므로 디스크 불필요
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { memory: 512Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 10m, memory: 64Mi }
+    limits: { memory: 256Mi }
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+# 관리자 화면에 표시하는 알람. title, condition, unit, value_query를 백엔드가 읽음
+additionalPrometheusRulesMap:
+  awsome:
+    groups:
+      - name: awsome
+        rules:
+          - alert: ApiDown
+            expr: kube_deployment_status_replicas_available{namespace="awsome",deployment="api"} < 1
+            labels: { service: awsome, severity: critical }
+            annotations:
+              title: API 전체 중단
+              condition: 정상 파드 0대
+              unit: 대
+              value_query: kube_deployment_status_replicas_available{namespace="awsome",deployment="api"}
+          - alert: ApiPodsLow
+            expr: kube_deployment_status_replicas_available{namespace="awsome",deployment="api"} < 2
+            for: 1m
+            labels: { service: awsome, severity: warning }
+            annotations:
+              title: API 파드 부족
+              condition: 2대 미만 1분
+              unit: 대
+              value_query: kube_deployment_status_replicas_available{namespace="awsome",deployment="api"}
+          - alert: RedisDown
+            expr: kube_statefulset_status_replicas_ready{namespace="awsome",statefulset="redis"} < 1
+            labels: { service: awsome, severity: critical }
+            annotations:
+              title: Redis 중단
+              condition: 정상 파드 0대
+              unit: 대
+              value_query: kube_statefulset_status_replicas_ready{namespace="awsome",statefulset="redis"}
+          - alert: PodRestarts
+            expr: sum(increase(kube_pod_container_status_restarts_total{namespace="awsome"}[10m])) >= 3
+            labels: { service: awsome, severity: warning }
+            annotations:
+              title: 파드 재시작 반복
+              condition: 10분 동안 3회 이상
+              unit: 회
+              value_query: sum(increase(kube_pod_container_status_restarts_total{namespace="awsome"}[10m]))
+          - alert: NodeMemoryHigh
+            expr: max(100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 80
+            for: 5m
+            labels: { service: awsome, severity: warning }
+            annotations:
+              title: 노드 메모리
+              condition: 80% 초과 5분
+              unit: "%"
+              value_query: max(100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
+          - alert: ApiSlow
+            # AI 답변은 원래 오래 걸리므로 제외
+            expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~".*/messages"}[5m]))) > 1
+            for: 5m
+            labels: { service: awsome, severity: warning }
+            annotations:
+              title: API 응답 지연
+              condition: p95 1초 초과 5분
+              unit: s
+              value_query: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~".*/messages"}[5m])))
+          - alert: LlmSlow
+            expr: histogram_quantile(0.95, sum by (le) (rate(llm_request_duration_seconds_bucket[5m]))) > 8
+            for: 5m
+            labels: { service: awsome, severity: warning }
+            annotations:
+              title: AI 모델 응답 지연
+              condition: p95 8초 초과 5분
+              unit: s
+              value_query: histogram_quantile(0.95, sum by (le) (rate(llm_request_duration_seconds_bucket[5m])))

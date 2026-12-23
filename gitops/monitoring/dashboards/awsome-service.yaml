@@ -1,0 +1,370 @@
+# 장애 테스트와 서비스 상태 확인용 대시보드
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-awsome-service
+  labels:
+    grafana_dashboard: "1"
+data:
+  awsome-service.json: |
+    {
+      "uid": "awsome-service",
+      "title": "AWSome 서비스 상태",
+      "timezone": "Asia/Seoul",
+      "refresh": "10s",
+      "time": {
+        "to": "now",
+        "from": "now-30m"
+      },
+      "schemaVersion": 39,
+      "panels": [
+        {
+          "id": 1,
+          "title": "API 정상 파드",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 6,
+            "y": 0,
+            "x": 0,
+            "h": 5
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kube_deployment_status_replicas_available{namespace=\"awsome\",deployment=\"api\"}",
+              "legendFormat": "정상",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Redis 정상 파드",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 6,
+            "y": 0,
+            "x": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kube_statefulset_status_replicas_ready{namespace=\"awsome\",statefulset=\"redis\"}",
+              "legendFormat": "정상",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "준비된 노드",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 6,
+            "y": 0,
+            "x": 12,
+            "h": 5
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})",
+              "legendFormat": "노드",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "발생 중인 알람",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 6,
+            "y": 0,
+            "x": 18,
+            "h": 5
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count(ALERTS{service=\"awsome\",alertstate=\"firing\"}) or vector(0)",
+              "legendFormat": "알람",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "파드 수 변화 (장애와 복구)",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 5,
+            "x": 0,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kube_deployment_status_replicas_available{namespace=\"awsome\",deployment=\"api\"}",
+              "legendFormat": "API 정상",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "B",
+              "expr": "kube_deployment_spec_replicas{namespace=\"awsome\",deployment=\"api\"}",
+              "legendFormat": "API 목표",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            },
+            {
+              "refId": "C",
+              "expr": "kube_statefulset_status_replicas_ready{namespace=\"awsome\",statefulset=\"redis\"}",
+              "legendFormat": "Redis 정상",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "파드 재시작 횟수",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 5,
+            "x": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "short",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"awsome\"})",
+              "legendFormat": "{{pod}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "초당 요청 수",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 13,
+            "x": 0,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "reqps",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (status) (rate(http_requests_total[1m]))",
+              "legendFormat": "{{status}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "API 응답 시간 p95 (AI 답변 제외)",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 13,
+            "x": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "s",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\".*/messages\"}[5m])))",
+              "legendFormat": "p95",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "title": "AI 모델 응답 시간 p95",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 21,
+            "x": 0,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "s",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (le, feature) (rate(llm_request_duration_seconds_bucket[5m])))",
+              "legendFormat": "{{feature}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "title": "파드 메모리",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "w": 12,
+            "y": 21,
+            "x": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "overrides": [],
+            "defaults": {
+              "unit": "bytes",
+              "min": 0
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"awsome\",container!=\"\"})",
+              "legendFormat": "{{pod}}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              }
+            }
+          ]
+        }
+      ]
+    }
