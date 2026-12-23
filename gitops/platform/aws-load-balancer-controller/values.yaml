@@ -1,0 +1,18 @@
+# AWS 권한은 Pod Identity로 받음 (terraform/runtime/pod_identity.tf의 alb-controller)
+serviceAccount:
+  name: aws-load-balancer-controller
+
+replicaCount: 1
+
+# ALB 보안 그룹은 Terraform이 만든 것을 사용하므로 별도 생성 안 함
+enableBackendSecurityGroup: false
+
+# 권한에서 제외한 기능 끄기
+enableShield: false
+enableWaf: false
+enableWafv2: false
+enableServiceMutatorWebhook: false
+
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 256Mi }

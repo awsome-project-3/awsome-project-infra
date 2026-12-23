@@ -1,0 +1,10 @@
+repoURL: https://github.com/awsome-project-3/awsome-project-infra.git
+revision: develop
+region: ap-northeast-2
+clusterName: awsome-prod-eks
+
+# 아래 값은 설치할 때 클러스터의 루트 앱에만 저장 (공개 저장소에 쓰지 않음)
+accountId: ""
+vpcId: ""
+contentBucket: ""
+albSecurityGroupId: ""

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: api
+description: AWSome FastAPI
+version: 1.0.0

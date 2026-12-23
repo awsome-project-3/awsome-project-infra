@@ -1,0 +1,44 @@
+# Argo CD 설치값. install.ps1에서 최초 1회 helm으로 설치
+# 외부에 공개하지 않음. 접속: kubectl port-forward -n argocd svc/argocd-server 8080:443
+
+configs:
+  cm:
+    # Git 변경 확인 주기
+    timeout.reconciliation: 60s
+    # 하위 Application이 정상이 된 뒤 다음 순서로 진행하도록 상태 확인 추가
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+
+# 사용하지 않는 기능 끄기
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0
+
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { memory: 1Gi }
+server:
+  resources:
+    requests: { cpu: 25m, memory: 128Mi }
+    limits: { memory: 256Mi }
+repoServer:
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 768Mi }
+redis:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 128Mi }

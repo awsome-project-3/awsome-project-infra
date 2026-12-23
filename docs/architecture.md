@@ -141,7 +141,7 @@ VPC `10.42.0.0/16`, AZ 2개. AZ-a는 `ap-northeast-2a`, AZ-b는 `ap-northeast-2c
 | 대상 | 흐름 |
 | --- | --- |
 | 인프라 | `feature/*` PR → plan → `develop` 병합 → apply |
-| 백엔드 API | `develop` 병합 → 테스트 → 이미지 빌드 → ECR 푸시 → 인프라 저장소 `image.tag` 갱신 → Argo CD → PreSync 마이그레이션 Job → 롤링 업데이트 |
+| 백엔드 API | `develop` 병합 → 테스트 → 이미지 빌드 → ECR 푸시 → 인프라 저장소 `image.tag` 갱신 → Argo CD → 마이그레이션 Job → 롤링 업데이트. 태그 갱신은 당분간 PR로 직접 변경 |
 | RAG Lambda | `develop` 병합 → Lambda 이미지 빌드 → ECR 푸시 → `aws lambda update-function-code` |
 | 프론트 | `develop` 병합 → 빌드 → S3 sync → `/index.html` 무효화 |
 
@@ -219,7 +219,7 @@ flowchart LR
 | Bootstrap | 상태 버킷 자체를 만드는 단계 | 최초 1회 | `terraform/bootstrap` |
 | Blast Radius | 실수 한 번의 영향 범위 | 레이어 분리 판단 | `runtime` 삭제 시 `foundation` 보존 |
 | GitOps | Git 상태를 클러스터에 지속 동기화 | Kubernetes 배포 | Argo CD, `develop` 기준 |
-| App of Apps | 루트 앱 하나가 나머지 앱 생성 | 클러스터 재구축 | `gitops/argocd/root-app.yaml` |
+| App of Apps | 루트 앱 하나가 나머지 앱 생성 | 클러스터 재구축 | `gitops/argocd/root-app.json` |
 | OIDC | CI가 장기 키 없이 임시 자격 증명 발급 | GitHub Actions의 AWS 접근 | 저장소·브랜치 조건부 역할 |
 | Pod Identity | 파드별 AWS 권한 부여 | 파드의 AWS API 호출 | api, ALB 컨트롤러, External Secrets |
 | Expand-Contract | 스키마 변경을 확장 → 전환 → 축소로 분리 | 롤링 배포 중 DB 변경 | Alembic 마이그레이션 규칙 |

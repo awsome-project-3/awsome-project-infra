@@ -1,0 +1,4 @@
+apiVersion: v2
+name: awsome-apps
+description: Argo CD Application 목록 (App of Apps)
+version: 1.0.0

@@ -9,6 +9,7 @@
 | 3 | [03-frontend.md](03-frontend.md) | `feature/frontend-cloudfront`, `feature/frontend-deploy-docs` | 🟢 완료 |
 | 4 | [04-foundation-network.md](04-foundation-network.md) | `feature/foundation-network` | 🟢 완료 |
 | 5 | [05-runtime-eks-rds.md](05-runtime-eks-rds.md) | `feature/runtime-eks-rds` | 🟢 완료 |
+| 6 | [06-gitops-bootstrap.md](06-gitops-bootstrap.md) | `feature/gitops-bootstrap` | 🟡 진행 중 |
 
 ## 문서 구성
 

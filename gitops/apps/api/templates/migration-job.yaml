@@ -1,0 +1,36 @@
+# 배포 순서 2: DB 구조 변경. 실패하면 새 API를 배포하지 않음 (D-004)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: api-migration
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api-migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "api.podSecurity" . | nindent 8 }}
+      containers:
+        - name: migration
+          image: {{ include "api.image" . }}
+          command: [alembic, upgrade, head]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: api
+                  key: DATABASE_URL
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            {{- include "api.containerSecurity" . | nindent 12 }}

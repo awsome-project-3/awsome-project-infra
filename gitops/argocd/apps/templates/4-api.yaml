@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: api
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.revision }}
+    path: gitops/apps/api
+    helm:
+      releaseName: api
+      parameters:
+        - name: image.registry
+          value: {{ required "accountId 필요 (install.ps1로 설치)" .Values.accountId }}.dkr.ecr.{{ .Values.region }}.amazonaws.com
+        - name: contentBucket
+          value: {{ required "contentBucket 필요" .Values.contentBucket }}
+        - name: ingress.securityGroupId
+          value: {{ required "albSecurityGroupId 필요" .Values.albSecurityGroupId }}
+  destination:
+    {{- include "app.destination" "awsome" | nindent 4 }}
+  syncPolicy:
+    {{- include "app.syncPolicy" . | nindent 4 }}

@@ -1,0 +1,20 @@
+# AWS 권한은 Pod Identity로 받음 (terraform/runtime/pod_identity.tf의 external-secrets)
+serviceAccount:
+  name: external-secrets
+
+# 사용하지 않는 기능 끄기
+processClusterExternalSecret: false
+processClusterPushSecret: false
+processPushSecret: false
+
+resources:
+  requests: { cpu: 25m, memory: 64Mi }
+  limits: { memory: 256Mi }
+webhook:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+certController:
+  resources:
+    requests: { cpu: 10m, memory: 64Mi }
+    limits: { memory: 256Mi }

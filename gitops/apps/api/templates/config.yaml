@@ -1,0 +1,46 @@
+# 배포 순서 1: 계정, 설정, 비밀값 준비
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api # Pod Identity 연결 이름. 변경 시 AWS 권한을 받지 못함
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  {{- range $name, $value := .Values.env }}
+  {{ $name }}: {{ $value | quote }}
+  {{- end }}
+  RAG_S3_BUCKET: {{ required "contentBucket 필요" .Values.contentBucket | quote }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: api
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: api
+    template:
+      # trim: 콘솔에서 입력할 때 섞인 앞뒤 공백과 줄바꿈 제거
+      data:
+        {{- range $name, $_ := .Values.secrets }}
+        {{ $name }}: {{ printf "{{ .%s | trim }}" $name | quote }}
+        {{- end }}
+  data:
+    {{- range $name, $key := .Values.secrets }}
+    - secretKey: {{ $name }}
+      remoteRef:
+        key: {{ $key }}
+    {{- end }}

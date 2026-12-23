@@ -1,0 +1,18 @@
+# 디스크 종류, 비밀값 저장소 연결
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.revision }}
+    path: gitops/platform/config
+  destination:
+    {{- include "app.destination" "awsome" | nindent 4 }}
+  syncPolicy:
+    {{- include "app.syncPolicy" . | nindent 4 }}
