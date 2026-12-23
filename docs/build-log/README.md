@@ -5,7 +5,7 @@
 | 단계 | 문서 | 브랜치 | 상태 |
 | --- | --- | --- | --- |
 | 1 | [01-bootstrap.md](01-bootstrap.md) | `feature/bootstrap-state` | 🟢 완료 |
-| 2 | - | `feature/foundation-oidc` | ⚪ 대기 |
+| 2 | [02-foundation-oidc.md](02-foundation-oidc.md) | `feature/foundation-oidc` | 🟢 완료 |
 | 3 | - | `feature/frontend-cloudfront` | ⚪ 대기 |
 
 ## 문서 구성

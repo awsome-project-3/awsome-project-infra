@@ -237,12 +237,11 @@ AWS CLI 조회와 `terraform plan` 재실행으로 확인 (2026-12-23)
 
 - GitHub OIDC 공급자는 신규 생성 없이 기존 것 조회 ([D-013](../decisions/D-013-shared-aws-account.md))
 
-- 2단계(`feature/foundation-oidc`)의 `foundation/backend.tf`에 사용
+- 2단계(`feature/foundation-oidc`)의 `foundation/backend.tf`에 사용. 버킷 이름은 계정 ID를 포함하므로 코드에 쓰지 않고 `terraform init` 시 전달
 
 ```hcl
 terraform {
   backend "s3" {
-    bucket       = "<state_bucket_name 출력값>"
     key          = "prod/foundation/terraform.tfstate"
     region       = "ap-northeast-2"
     encrypt      = true
