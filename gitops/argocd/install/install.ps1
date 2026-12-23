@@ -25,7 +25,9 @@ $env:KUBECONFIG = Join-Path ([IO.Path]::GetTempPath()) "$cluster.kubeconfig"
 aws eks update-kubeconfig --region $region --name $cluster --kubeconfig $env:KUBECONFIG | Out-Null
 if ($LASTEXITCODE) { throw '클러스터 접속 설정 실패' }
 
-# 3. Argo CD 설치
+# 3. Argo CD 설치. PC에 등록된 다른 Helm 저장소의 영향을 받지 않도록 임시 설정 사용
+$env:HELM_REPOSITORY_CONFIG = Join-Path ([IO.Path]::GetTempPath()) 'awsome-helm/repositories.yaml'
+$env:HELM_REPOSITORY_CACHE = Join-Path ([IO.Path]::GetTempPath()) 'awsome-helm/cache'
 helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $chartVersion `
   --namespace argocd --create-namespace --values "$PSScriptRoot/values.yaml" --wait --timeout 5m
 if ($LASTEXITCODE) { throw 'Argo CD 설치 실패' }

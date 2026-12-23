@@ -1,5 +1,5 @@
 # CloudFront: 사용자가 접속하는 주소 (*.cloudfront.net)
-# /api/* 연결은 ALB 생성 후 7단계에서 추가
+# 화면은 S3, /api/*는 ALB로 전달 (ALB 연결 구성은 api_origin.tf)
 
 # AWS 관리형 정책 조회
 data "aws_cloudfront_cache_policy" "optimized" {
@@ -43,6 +43,23 @@ resource "aws_cloudfront_distribution" "frontend" {
     origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
   }
 
+  dynamic "origin" {
+    for_each = data.aws_lb.api
+
+    content {
+      origin_id   = "alb-api"
+      domain_name = origin.value.dns_name
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "http-only" # 도메인 미사용으로 ALB 인증서 없음 (D-011)
+        origin_ssl_protocols   = ["TLSv1.2"]
+        origin_read_timeout    = 60 # AI 답변 대기
+      }
+    }
+  }
+
   default_cache_behavior {
     target_origin_id       = "s3-frontend"
     viewer_protocol_policy = "redirect-to-https"
@@ -56,6 +73,28 @@ resource "aws_cloudfront_distribution" "frontend" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.spa_rewrite.arn
+    }
+  }
+
+  # API: 캐시하지 않고 HTTPS만 허용. SPA 라우팅 함수는 연결하지 않음
+  dynamic "ordered_cache_behavior" {
+    for_each = data.aws_lb.api
+
+    content {
+      path_pattern           = "/api/*"
+      target_origin_id       = "alb-api"
+      viewer_protocol_policy = "https-only"
+      allowed_methods        = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods         = ["GET", "HEAD"]
+
+      cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.api.id
+      response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.api_origin.arn
+      }
     }
   }
 

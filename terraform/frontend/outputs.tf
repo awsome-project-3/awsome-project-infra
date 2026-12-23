@@ -19,3 +19,8 @@ output "deploy_role_arn" {
   description = "AWS_DEPLOY_ROLE_ARN (계정 ID 포함)"
   value       = aws_iam_role.deploy.arn
 }
+
+output "origin_secret_store_arn" {
+  description = "비밀 헤더 KeyValueStore ARN (계정 ID 포함, 공개 금지)"
+  value       = aws_cloudfront_key_value_store.origin_secret.arn
+}

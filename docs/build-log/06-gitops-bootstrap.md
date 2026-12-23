@@ -2,7 +2,7 @@
 
 | 단계 | 브랜치 | 상태 | 작업일 | 관련 결정 |
 | --- | --- | --- | --- | --- |
-| 6 | `feature/gitops-bootstrap` | 🟡 진행 중 (코드 작성 완료, 설치 전) | 2026-12-23 | [D-004](../decisions/D-004-db-migration.md), [D-008](../decisions/D-008-repository-structure.md), [D-009](../decisions/D-009-redis.md), [D-011](../decisions/D-011-domain-and-origin-protection.md) |
+| 6 | `feature/gitops-bootstrap` | 🟢 완료 | 2026-12-23 | [D-004](../decisions/D-004-db-migration.md), [D-008](../decisions/D-008-repository-structure.md), [D-009](../decisions/D-009-redis.md), [D-011](../decisions/D-011-domain-and-origin-protection.md) |
 
 ## 1. 목표
 
@@ -94,7 +94,30 @@ flowchart LR
 
 ## 5. 실행 절차
 
-- 실행 후 기록
+1. Secrets Manager 보관함 4개에 값 저장. 서명 키와 비밀 헤더는 무작위 48자로 생성, 화면 미출력
+2. 6단계 코드를 `develop`에 병합
+3. 최초 1회 설치
+
+```powershell
+./gitops/argocd/install/install.ps1
+```
+
+4. 배포 상태 확인
+
+```powershell
+aws eks update-kubeconfig --name awsome-prod-eks --region ap-northeast-2
+kubectl get applications -n argocd
+kubectl get pods -n awsome
+```
+
+**Argo CD 화면 접속** (관리 접속이 허용된 PC에서만 가능)
+
+```powershell
+kubectl port-forward -n argocd svc/argocd-server 8080:443
+```
+
+- 주소 `https://localhost:8080`, 사용자 `admin`
+- 초기 비밀번호는 `argocd` 네임스페이스의 `argocd-initial-admin-secret`에 저장
 
 ## 6. 결과
 
@@ -104,14 +127,36 @@ flowchart LR
 | 클러스터 모의 적용 (디스크 종류, Redis, API) | 성공 |
 | ExternalSecret, Application 규격 검사 | 8개 통과 |
 | 저장소의 계정 ID, 리소스 ID 포함 여부 | 없음 |
-| 설치, 동작 테스트 | 실행 후 기록 |
+| 설치 | Argo CD와 하위 앱 5개 모두 `Synced`, `Healthy` |
+| 배포 순서 | 공통 도구 → 공통 설정 → Redis → 마이그레이션 → API 순서대로 진행 |
+
+### 동작 테스트 (2026-12-23)
+
+운영 데이터에 기록을 남기지 않도록 읽기 위주로 확인
+
+| 구분 | 확인 | 기대 | 결과 |
+| --- | --- | --- | --- |
+| 마이그레이션 | `0006`, `0007` 적용 | 성공 | `0007`, 검색 인덱스 2개 생성 |
+| API | 2대를 서로 다른 노드에 배치 | 정상 | 정상, 재시작 0회 |
+| 비밀 헤더 | 없음·틀림 | 거부 | 403 `ORIGIN_FORBIDDEN` |
+| HTTPS 인정 | 헤더가 맞는 로그인 요청 | HTTPS 오류 없음 | 틀린 비밀번호에 401 `AUTH_FAILED` |
+| 로그인 필수 | 토큰 없는 요청 | 거부 | 401 `AUTH_REQUIRED` |
+| DB | 이전한 데이터 조회 | 일치 | 계정 4, 강의 8, 임베딩 243 |
+| RAG 검색 | 질문을 Titan으로 임베딩 후 검색 | 관련 자료 | 1위 자료가 질문 주제와 일치 (유사도 0.787) |
+| OpenAI | 튜터·답변 검사 모델 호출 | 응답 | 정상. 튜터 3.6초 |
+| AWS 문서 검색 | MCP 호출 | 결과 반환 | 3건, 4.3초 |
+| Redis | 파드 삭제 후 데이터 확인 | 유지 | 유지 |
+| ALB | 관리자 PC에서 직접 접속 | 차단 | 차단 |
+
+- 실제 계정으로 로그인해 질문하는 전체 흐름은 CloudFront를 연결하는 7단계에서 확인
 
 ## 7. 이슈와 해결
 
 | 이슈 | 원인 | 해결 |
 | --- | --- | --- |
 | External Secrets 렌더링 실패 | `processPushSecret`만 끄면 설정 충돌 | `processClusterPushSecret`도 함께 끔 |
-| Helm 차트 조회 실패 | PC의 Helm 설정에 오래된 저장소 기록 존재 | 임시 설정 폴더로 조회, 기존 설정은 유지 |
+| Helm 차트 조회 실패 | PC의 Helm 설정에 오래된 저장소 기록 존재 | 임시 설정 폴더로 조회, 기존 설정은 유지. `install.ps1`에도 반영 |
+| OpenAI 키 인증 실패(401) | 값 앞에 `OPENAI_API_KEY=`까지 함께 저장 | 설치 전 확인에서 발견, 키만 다시 저장 |
 
 ## 8. 다음 단계
 
