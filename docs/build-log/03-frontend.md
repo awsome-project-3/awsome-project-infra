@@ -172,7 +172,9 @@ IAM 정책 시뮬레이터(`aws iam simulate-principal-policy`)로 확인. 실�
   - 추가: 배포 워크플로의 AWS 인증 단계에 `mask-aws-account-id: true` 적용
   - 확인: `gh secret list`, `gh variable list`에서 이름 3개 확인 (2026-12-23). 첫 배포 로그에서 계정 ID와 버킷 이름 0건 확인
 - 검사 이름 중복: `ci.yml`과 `deploy.yml`의 작업 이름이 모두 `build`라 필수 검사 지정 시 구분 불가. `ci.yml`의 작업 이름을 `verify`로 변경
-- 줄바꿈 차이로 재실행 plan에 변경 1건 표시: Windows에서 브랜치 전환 시 Git이 `spa-rewrite.js`의 줄바꿈을 LF에서 CRLF로 변환. 코드 내용은 배포본과 동일하고 서비스 영향 없음. 해결 방법 결정 후 기록
+- 줄바꿈 차이로 재실행 plan에 변경 1건 표시: Windows에서 브랜치 전환 시 Git이 `spa-rewrite.js`의 줄바꿈을 LF에서 CRLF로 변환. 코드 내용은 배포본과 동일하고 서비스 영향 없음
+  - 해결: `.gitattributes`로 `terraform/frontend/functions/*.js`의 줄바꿈을 LF로 고정
+  - 확인: 새로 체크아웃한 파일도 LF 유지, plan 재실행 `No changes` (2026-12-23), apply 불필요
 - 고정한 외부 액션의 업데이트 누락: 해시 고정 시 보안 수정이 자동 반영되지 않음. Dependabot 월 1회 확인 추가
 - `/api/*` 연결 전 응답: SPA 라우팅 함수가 `/api/*` 조회 요청에도 `index.html`을 200으로 반환, 로그인 등 전송 요청은 403. 7단계에서 `/api/*` 동작을 분리하고 SPA 함수를 연결하지 않음
 
