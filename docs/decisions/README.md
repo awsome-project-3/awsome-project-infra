@@ -28,6 +28,7 @@
 | [D-006](D-006-network.md) | 네트워크 구성 | AZ 2개 × 3계층, NAT 1개(변수로 끄기 가능), RDS Single-AZ | 🟢 | 인프라 |
 | [D-011](D-011-domain-and-origin-protection.md) | 도메인 미사용과 오리진 보호 | 기본 인증서, ALB 보호 2종, 비밀 헤더로 HTTPS 확인 | 🟢 | 인프라, 백엔드 |
 | [D-014](D-014-origin-secret-delivery.md) | CloudFront 비밀 헤더 전달 방식 | KeyValueStore와 함수 사용, Terraform에 비밀값 미저장 | 🟢 | 인프라 |
+| [D-015](D-015-grafana-access.md) | 운영 사이트에서 Grafana·CloudWatch 보기 | 관리자 로그인 확인 후 백엔드가 읽기 전용으로 중계 | 🟢 | 전체 |
 
 ### 데이터
 
@@ -68,6 +69,7 @@ flowchart LR
   D012["D-012<br/>RAG Lambda"]
   D013["D-013<br/>계정 공유 기준"]
   D014["D-014<br/>비밀 헤더 전달"]
+  D015["D-015<br/>Grafana 보기"]
   D001 --> D007 --> D003
   D001 --> D006
   D001 --> D013
@@ -78,6 +80,7 @@ flowchart LR
   D008 --> D012
   D005 --> D011
   D011 --> D014
+  D011 --> D015
   D007 --> D004
   classDef ops fill:#E6F1FB,stroke:#185FA5,color:#0C447C
   classDef code fill:#EEEDFE,stroke:#534AB7,color:#3C3489
@@ -87,7 +90,7 @@ flowchart LR
   classDef app fill:#EFEFEF,stroke:#5E5E5E,color:#2C2C2C
   class D001,D007,D013 ops
   class D002,D003,D008 code
-  class D006,D011,D014 net
+  class D006,D011,D014,D015 net
   class D004,D009 data
   class D005,D012 deploy
   class D010 app

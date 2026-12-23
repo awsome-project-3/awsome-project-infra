@@ -2,7 +2,7 @@
 
 | 단계 | 브랜치 | 상태 | 작업일 | 관련 결정 |
 | --- | --- | --- | --- | --- |
-| 9 | `feature/gitops-monitoring`, `feature/gitops-api-metrics` | 🟡 진행 중 | 2026-12-24 | [D-008](../decisions/D-008-repository-structure.md) |
+| 9 | `feature/gitops-monitoring`, `feature/gitops-api-metrics`, `feature/gitops-grafana-access` | 🟡 진행 중 | 2026-12-24 | [D-008](../decisions/D-008-repository-structure.md), [D-015](../decisions/D-015-grafana-access.md) |
 
 ## 1. 목표
 
@@ -45,7 +45,7 @@ flowchart LR
 | --- | --- | --- |
 | 설치 | `kube-prometheus-stack` 차트, Argo CD 앱으로 추가 | 노드·파드 지표와 기본 대시보드 포함 |
 | 배포 순서 | API 다음 | 모니터링 문제가 서비스 배포를 막지 않음 |
-| Grafana 접속 | 외부 비공개 | 로그인 화면을 인터넷에 노출하지 않음. 관리자 화면의 Grafana 버튼은 비활성 |
+| Grafana 접속 | 외부 비공개, 관리자 로그인 확인 후 백엔드가 읽기 전용으로 중계 ([D-015](../decisions/D-015-grafana-access.md)) | 로그인 화면을 인터넷에 노출하지 않고 운영 사이트에서 확인 |
 | Grafana 비밀번호 | 무작위 생성, 클러스터에만 저장 | 저장소와 Terraform에 비밀값 미저장 |
 | API 지표 | 서비스와 다른 포트 | 로드밸런서가 연결하지 않아 외부에서 볼 수 없음 |
 | 알람 기준 | Prometheus 규칙과 CloudWatch 알람에만 작성, 화면은 읽어서 표시 | 기준값을 한 곳에서 관리 |
@@ -67,6 +67,7 @@ flowchart LR
 | 항목 | 설계 | 변경 | 이유 |
 | --- | --- | --- | --- |
 | API 파드 권한 | 변경 없음 | CloudWatch 알람 조회 권한 추가 (읽기 전용) | 화면에 알람 상태와 발생 이력 표시 |
+| Grafana 접속 | 내 PC에서만 | 관리자 로그인으로 운영 사이트에서 보기, CloudWatch 지표 포함 | 운영 환경에서 관리자가 직접 확인해야 함 |
 | 알림 이력 | 예시 값 유지 | 최근 24시간 알람 발생·해소 기록 | 발송 기능 없이도 실제 이력 표시 가능 |
 
 ## 3. 구현
@@ -125,7 +126,13 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 | Grafana | 로그인과 대시보드 정상. 비밀번호 없이 접속 시 401 |
 | 외부 공개 | 모든 서비스가 클러스터 내부 전용 |
 | 백엔드 조회식 | 실제 Prometheus에서 모두 실행 확인 |
-| 새 API 배포, API 지표 수집 | 실행 후 기록 |
+| 새 API 배포 | 중단 없이 교체. 교체 중 요청 40번 모두 정상 응답 |
+| API 지표 수집 | API 2대 수집, 외부에서 지표 접근 불가 |
+| 시스템 상태 API | 1.1초에 응답, 모든 영역 실제 값 확인 |
+| 관리자 화면 | 운영 사이트에서 실제 값 표시 확인 |
+| Grafana 지표 읽기 권한 `apply` | 생성 3, 변경 0, 삭제 0. 재실행 `plan` 변경 없음 |
+| Grafana 권한 범위 | 지표 조회만 허용. 로그, S3, 비밀값, 알람 변경은 거부 |
+| Grafana 중계 배포, CloudWatch 그래프 | 실행 후 기록 |
 | 장애 테스트 | 실행 후 기록 |
 
 ## 7. 이슈와 해결
@@ -134,6 +141,7 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 | --- | --- | --- |
 | 정상 대상이 없을 때 오류율이 0%로 계산될 수 있음 | 요청 수 지표는 대상에 전달한 요청만 집계 | 로드밸런서가 직접 응답한 5xx를 합산 |
 | 설치 직후 노드 CPU가 90%로 계산됨 | 수집 기록이 짧아 유휴 시간이 적게 계산됨 | 전체 시간 대비 비율로 계산식 변경 |
+| Grafana 경로 변경 시 설정 새로 읽기 주소 불일치 | 설정을 읽는 보조 컨테이너가 기존 경로 사용 | 새 경로로 변경하고 데이터 연결은 시작 전에 준비 (차트 검증 중 발견) |
 
 ## 8. 다음 단계
 

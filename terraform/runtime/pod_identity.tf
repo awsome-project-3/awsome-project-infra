@@ -7,6 +7,7 @@ locals {
     api              = { namespace = "awsome", service_account = "api" }
     alb-controller   = { namespace = "kube-system", service_account = "aws-load-balancer-controller" }
     external-secrets = { namespace = "external-secrets", service_account = "external-secrets" }
+    grafana          = { namespace = "monitoring", service_account = "grafana" }
   }
 
   content_bucket_arn = "arn:aws:s3:::${local.foundation.content_bucket_name}"
@@ -94,7 +95,24 @@ resource "aws_iam_role_policy" "api" {
   policy = data.aws_iam_policy_document.api.json
 }
 
-# 3. External Secrets: AWSome 보관함 4개만 읽기
+# 3. Grafana: AWS 지표 그래프용. 숫자 지표만 읽고 로그 내용은 볼 수 없음 (D-015)
+data "aws_iam_policy_document" "grafana" {
+  # CloudWatch 지표 조회는 리소스 단위 제한을 지원하지 않음
+  statement {
+    sid       = "ReadMetrics"
+    effect    = "Allow"
+    actions   = ["cloudwatch:GetMetricData", "cloudwatch:ListMetrics"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "grafana" {
+  name   = "grafana"
+  role   = aws_iam_role.pod["grafana"].id
+  policy = data.aws_iam_policy_document.grafana.json
+}
+
+# 4. External Secrets: AWSome 보관함 4개만 읽기
 data "aws_iam_policy_document" "external_secrets" {
   statement {
     sid       = "ReadAwsomeSecrets"

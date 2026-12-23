@@ -1,5 +1,6 @@
 # Prometheus와 Grafana 설치값 (kube-prometheus-stack)
-# 외부에 공개하지 않음. 접속: kubectl port-forward -n monitoring svc/grafana 3000:80
+# Grafana 보기: 관리자 화면 → 백엔드가 권한 확인 후 중계 (D-015). 외부 주소 없음
+# Grafana 관리: kubectl port-forward -n monitoring svc/grafana 3000:80 → http://localhost:3000/api/admin/grafana/login
 fullnameOverride: monitoring
 
 # 알림 발송은 n8n과 함께 확장. 알람 상태는 Prometheus와 관리자 화면에서 확인
@@ -82,6 +83,33 @@ grafana:
   # 저장소에 비밀번호를 쓰지 않음. create-grafana-login.ps1이 무작위 값으로 생성
   admin:
     existingSecret: grafana-login
+  grafana.ini:
+    server:
+      # 백엔드가 중계하는 경로와 같아야 함 (백엔드 app/core/metrics.py의 GRAFANA_PATH)
+      root_url: http://localhost:3000/api/admin/grafana/
+      serve_from_sub_path: true
+    auth.anonymous:
+      # 로그인 없이는 조회만 가능. 클러스터 밖에서는 백엔드의 관리자 확인을 거쳐야 접근 가능
+      enabled: true
+      org_role: Viewer
+    live:
+      max_connections: 0 # 실시간 연결(WebSocket)은 중계하지 않음
+  sidecar:
+    # 위의 경로가 붙은 주소로 설정을 다시 읽음
+    dashboards:
+      reloadURL: http://localhost:3000/api/admin/grafana/api/admin/provisioning/dashboards/reload
+    datasources:
+      initDatasources: true # Grafana가 시작하기 전에 데이터 연결 준비
+      reloadURL: http://localhost:3000/api/admin/grafana/api/admin/provisioning/datasources/reload
+  additionalDataSources:
+    # AWS 권한은 Pod Identity로 받음 (terraform/runtime/pod_identity.tf의 grafana)
+    - name: CloudWatch
+      uid: cloudwatch
+      type: cloudwatch
+      access: proxy
+      jsonData:
+        authType: default
+        defaultRegion: ap-northeast-2
   # 대시보드는 Git에서 관리하므로 디스크 불필요
   persistence:
     enabled: false
