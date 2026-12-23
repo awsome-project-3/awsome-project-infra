@@ -45,17 +45,18 @@ flowchart LR
 브랜치 `feature/bootstrap-state`
 
 **인프라**
-- [ ] 로컬 준비: AWS CLI 로그인, Terraform 1.10 이상 설치
-- [ ] AWS Budgets 예산 알림 설정 (50% · 80% · 100%)
+- [x] 로컬 준비: AWS CLI 로그인, Terraform 1.10 이상 설치
+- [x] AWS Budgets 월 75 USD 예산 알림 코드 (실제 50% · 80% · 100%, 예상 100%)
 - [ ] 루트 계정 MFA 확인, 일상 작업용 IAM 사용자·Identity Center 사용
-- [ ] `terraform/bootstrap`: state 전용 S3 버킷 (버전 관리, 암호화, 퍼블릭 차단)
-- [ ] 로컬에서 `plan` · `apply`, 로컬 state 파일 커밋 금지
+- [x] `terraform/bootstrap`: state 전용 S3 버킷 (버전 관리, 암호화, 퍼블릭 차단, HTTPS 강제, 계정 외 접근 거부, 이전 버전 삭제 거부)
+- [x] 로컬에서 `plan` · `apply`, 로컬 state 파일 커밋 금지
+- [x] 진행 기록: [build-log/01-bootstrap.md](build-log/01-bootstrap.md)
 
 **문서**
-- [ ] 구축 작업 목록(이 문서) 추가, `architecture.md` 구축 순서 연결
+- [x] 구축 작업 목록(이 문서) 추가, `architecture.md` 구축 순서 연결
 
 **완료 확인**
-- [ ] S3 콘솔에서 버킷 버전 관리·암호화·퍼블릭 차단 확인
+- [x] 버킷 버전 관리·암호화·퍼블릭 차단 확인 (AWS CLI)
 
 ## 2단계. foundation (1차): GitHub OIDC
 
@@ -64,7 +65,7 @@ flowchart LR
 **인프라**
 - [ ] `foundation/backend.tf`: state 위치 `prod/foundation`, S3 네이티브 잠금(`use_lockfile`)
 - [ ] `foundation/versions.tf`, `variables.tf`, `outputs.tf`: 공급자 버전, `env`, 공통 태그
-- [ ] `foundation/github_oidc.tf`: GitHub OIDC 공급자
+- [ ] `foundation/github_oidc.tf`: 기존 GitHub OIDC 공급자 조회, 신규 생성 없음 ([D-013](decisions/D-013-shared-aws-account.md))
 - [ ] `awsome-tf-plan`(PR, 읽기), `awsome-tf-apply`(develop, 변경) 역할
 
 **완료 확인**
@@ -188,6 +189,7 @@ flowchart LR
 **인프라**
 - [ ] `.github/workflows/terraform-apply.yml`: `develop` push 시 변경 레이어 apply
 - [ ] 룰셋에 "plan 통과 필수" 추가
+- [ ] PR 검사에 Terraform 보안 정적 분석 추가 (Checkov 또는 tfsec)
 - [ ] `gitops/monitoring`: OTel Collector, Prometheus, Grafana, n8n
 
 **완료 확인**

@@ -124,7 +124,7 @@ VPC `10.42.0.0/16`, AZ 2개. CIDR은 할당 전 예시.
 | 위치 | 관리 대상 |
 | --- | --- |
 | `terraform/bootstrap` | 원격 상태 S3 버킷 |
-| `terraform/foundation` | VPC·서브넷·IGW·NAT, S3 게이트웨이 엔드포인트, ECR(api, rag-lambda), S3 콘텐츠·로그 버킷, Secrets Manager, GitHub OIDC 공급자와 CI 역할 |
+| `terraform/foundation` | VPC·서브넷·IGW·NAT, S3 게이트웨이 엔드포인트, ECR(api, rag-lambda), S3 콘텐츠·로그 버킷, Secrets Manager, CI 역할 (GitHub OIDC 공급자는 계정의 기존 것 조회, [D-013](decisions/D-013-shared-aws-account.md)) |
 | `terraform/runtime` | EKS·노드그룹·필수 애드온, RDS, RAG Lambda, 보안 그룹, Pod Identity 권한, CloudWatch, 종료 설정 |
 | `terraform/frontend` | 프론트 S3, CloudFront·OAC·SPA 함수, 프론트 배포 역할 |
 | `gitops/argocd` | Argo CD 설치값, 루트 앱, Application 정의 |

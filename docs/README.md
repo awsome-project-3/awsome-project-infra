@@ -10,7 +10,8 @@
 | 4 | [expansion/](expansion/README.md) | 현재 구현하지 않은 확장 계획과 전환 방법 |
 | 5 | [handoff/](handoff/README.md) | 다른 저장소에 전달할 요청 사항 (`backend/` 등 저장소별 디렉터리) |
 | 6 | [build-plan.md](build-plan.md) | 단계별 구축·CI/CD 작업 목록과 브랜치 |
-| 7 | runbooks/ | 장애 대응 절차 (해당 기능 구축 시 작성) |
+| 7 | [build-log/](build-log/README.md) | 단계별 실제 진행 기록 (설계, 구현, 보안, 결과) |
+| 8 | runbooks/ | 장애 대응 절차 (해당 기능 구축 시 작성) |
 
 ## 문서 작성 규칙
 

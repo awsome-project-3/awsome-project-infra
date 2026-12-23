@@ -57,7 +57,7 @@ flowchart LR
 ## 4. 영향
 
 - **인프라**
-  - [ ] `foundation/github_oidc.tf`에 OIDC 공급자와 `tf-plan`·`tf-apply`·`backend-ci` 역할
+  - [ ] `foundation/github_oidc.tf`에 기존 OIDC 공급자 조회([D-013](D-013-shared-aws-account.md))와 `tf-plan`·`tf-apply`·`backend-ci` 역할
   - [ ] `frontend/deploy_role.tf`에 `frontend-deploy` 역할
   - [ ] `terraform-plan.yml`, `terraform-apply.yml` 작성 (2단계 전환 시)
   - [ ] 루트 계정 MFA, AWS Budgets 알림(50·80·100%)
