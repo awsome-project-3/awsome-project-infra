@@ -83,6 +83,8 @@ gitops/
 │   └── redis/     # 로그인 보조 데이터, 응시 중 답안 저장소
 └── monitoring/    # Prometheus, Grafana
 
+scripts/           # 운영 스크립트 (학습 자료 등록)
+
 docs/              # 컨벤션, 구조, 의사결정, 확장 계획, 전달 사항
 ```
 

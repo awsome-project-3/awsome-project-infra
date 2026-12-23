@@ -74,11 +74,11 @@ flowchart TB
 - **인프라**
   - [x] `foundation/ecr.tf`에 `rag-lambda` 저장소
   - [x] `foundation/vpc_endpoints.tf`에 S3 게이트웨이 엔드포인트
-  - [ ] `runtime/lambda_rag.tf` (`image_uri`는 `ignore_changes`, `vpc_config`는 프라이빗 앱 서브넷 2개 + Lambda 보안 그룹)
+  - [x] `runtime/lambda_rag.tf` (`image_uri`는 `ignore_changes`, `vpc_config`는 프라이빗 앱 서브넷 2개 + Lambda 보안 그룹)
   - [x] `runtime/security_groups.tf`에 Lambda → RDS 허용
-  - [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
+  - [x] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
 - **백엔드**
-  - [ ] Lambda용 Dockerfile, CI 이미지 빌드·푸시·`update-function-code` → [handoff/backend/rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md)
+  - [x] Lambda용 Dockerfile, CI 이미지 빌드·푸시·`update-function-code` → [handoff/backend/rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md)
 - **프론트**: 해당 없음
 
 ## 5. 전환 조건
@@ -126,3 +126,5 @@ Lambda는 DB(`document_versions`)에 등록된 경로의 파일만 처리. 등�
 | 날짜 | 이전 | 변경 | 이유 |
 | --- | --- | --- | --- |
 | 2026-12-23 | 서비스 API 업로드만 기록 | S3 직접 업로드, `ingest` 명령 추가 | 운영자가 학습 자료를 직접 올리는 방식으로 결정 |
+| 2026-12-24 | DB 비밀번호 전달 방식 미정 | 함수 시작 시 Secrets Manager에서 읽기 | 환경 변수에 넣으면 Terraform 상태에 평문 저장 |
+| 2026-12-24 | 새 자료는 `ingest` 명령 | `scripts/rag/upload-material.ps1` 추가 | `ingest`는 목록 파일과 이미지 안의 원본이 필요해 파일 1개 추가에 불편 |

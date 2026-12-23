@@ -86,3 +86,11 @@ variable "rds_final_snapshot_name" {
   type        = string
   default     = "awsome-prod-rds-final-1"
 }
+
+# RAG Lambda
+
+variable "rag_lambda_initial_tag" {
+  description = "함수를 처음 만들 때 사용할 이미지 태그(백엔드 커밋 해시). 이후에는 백엔드 CI가 갱신"
+  type        = string
+  default     = "0152c376a8d468f7f8d44f677180c352604516db"
+}

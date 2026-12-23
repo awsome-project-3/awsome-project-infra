@@ -192,6 +192,18 @@ data "aws_iam_policy_document" "backend_ci" {
     ]
     resources = [for repo in aws_ecr_repository.main : repo.arn]
   }
+
+  # RAG Lambda 1개의 코드 갱신과 갱신 완료 확인. 설정 변경, 실행, 삭제는 불가
+  statement {
+    sid    = "UpdateRagLambdaCode"
+    effect = "Allow"
+    actions = [
+      "lambda:GetFunction",
+      "lambda:GetFunctionConfiguration",
+      "lambda:UpdateFunctionCode",
+    ]
+    resources = ["arn:aws:lambda:${var.region}:${local.account_id}:function:${local.name_prefix}-rag-ingest"]
+  }
 }
 
 resource "aws_iam_role_policy" "backend_ci" {

@@ -21,7 +21,7 @@ env:
   RAG_EMBEDDING_DIM: "1024"
   RAG_BEDROCK_REGION: ap-northeast-2
   RAG_COURSE_CODE: AWS-SAA
-  RAG_PROCESSING_MODE: inline # 8단계에서 RAG Lambda 연결 후 event로 변경
+  RAG_PROCESSING_MODE: event # API는 등록과 S3 업로드까지만, 처리는 RAG Lambda가 담당
 
 # 환경 변수 이름: Secrets Manager 보관함 이름
 secrets:
