@@ -101,7 +101,8 @@ flowchart LR
 - [x] `.github/dependabot.yml`: 외부 액션 월 1회 업데이트 확인
 - [x] `develop`, `main` 룰셋에 `verify` 검사 통과 필수 추가
 - [x] 빌드 설정: API는 코드의 상대 경로 `/api` 사용(별도 변수 불필요), `VITE_*`에 비밀값 금지
-- [ ] 룰셋: `develop` Squash, `main` Merge commit, 조직 관리자 우회(PR 전용)
+- [x] 룰셋: `develop` Squash, `main` Merge commit
+- [ ] (선택) 룰셋: 조직 관리자 우회(PR 전용)
 
 **완료 확인**
 - [x] 테스트용 `index.html` 업로드 후 CloudFront 주소 접속, 하위 주소 새로고침, S3 직접 접근 차단
@@ -113,8 +114,8 @@ flowchart LR
 브랜치 `feature/foundation-network`
 
 **시작 전 확인**
-- [ ] 백엔드 이미지 준비 일정 확인 (NAT 고정비 시작, 6단계에서 API 이미지 필요)
-- [ ] 백엔드 전달 문서 공유: [handoff/backend/](handoff/README.md)
+- [x] 백엔드 이미지 준비 일정 확인 (NAT 고정비 시작, 6단계에서 API 이미지 필요)
+- [x] 백엔드 전달 문서 공유: [handoff/backend/](handoff/README.md)
 
 **인프라**
 - [x] `network.tf`: VPC, 서브넷 3계층 × AZ 2, IGW, NAT 1개(변수로 끄기 가능), 라우트 테이블
@@ -139,7 +140,7 @@ flowchart LR
 - [x] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
 - [x] `eks.tf`: 클러스터, 노드그룹(Prometheus·Grafana 메모리 포함해 크기 결정), 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent, ebs-csi)
 - [x] `rds.tf`: PostgreSQL + pgvector, Single-AZ, 서브넷 그룹 AZ 2개, 자동 백업
-- [x] `pod_identity.tf`: api(Bedrock·S3·Secrets), ALB 컨트롤러, External Secrets 권한
+- [x] `pod_identity.tf`: api(Bedrock·S3·지표 조회), ALB 컨트롤러, External Secrets 권한
 - [x] `rds.tf`의 종료 설정: 삭제 방지, 최종 스냅샷
 - [x] 코드 작성, `plan` 확인 (생성 37, 변경 0, 삭제 0)
 - [x] `apply`, 재실행 `plan` 변경 없음
@@ -154,12 +155,14 @@ flowchart LR
 브랜치 `feature/gitops-bootstrap`
 
 **백엔드 (CI/CD)**: 백엔드 저장소에서 별도 진행, [작업 목록](handoff/backend/backend-tasks.md)
-- [ ] `Dockerfile`, Alembic 파일(`alembic.ini`, `migrations/`) 커밋 확인
-- [ ] `.github/workflows/ci.yml`: PR마다 테스트
-- [ ] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그) → 인프라 저장소 `develop`의 `gitops/apps/api/values.yaml` 이미지 태그 갱신
+- [x] `Dockerfile`, Alembic 파일(`alembic.ini`, `migrations/` `0001`~`0007`) 커밋 확인
+- [x] `.github/workflows/ci.yml`: PR마다 테스트, 마이그레이션, 이미지 빌드 확인
+- [x] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그)
+- [ ] `gitops/apps/api/values.yaml` 이미지 태그 자동 갱신. 그전까지 PR로 직접 변경
 - [ ] 인프라 저장소 태그 갱신 권한 (배포 키 또는 GitHub App 토큰)
-- [ ] 비밀 헤더 검증과 HTTPS 인정 처리 ([전달 문서](handoff/backend/origin-verify-header.md))
-- [ ] 룰셋: `develop` Squash, `main` Merge commit
+- [x] 비밀 헤더 검증과 HTTPS 인정 처리 ([전달 문서](handoff/backend/origin-verify-header.md))
+- [x] 룰셋: `develop` Squash
+- [ ] 룰셋: `develop` CI(`verify`, `image`) 통과 필수, `main` Merge commit만 허용
 
 **인프라**
 - [x] 코드 작성, 차트 렌더링과 모의 적용 확인
@@ -193,8 +196,9 @@ flowchart LR
 브랜치 `feature/runtime-rag-lambda`
 
 **백엔드 (CI/CD)**
-- [ ] Lambda용 Dockerfile (AWS Lambda Python 베이스, 핸들러 `app.domains.rag.lambda_handler.handler`)
-- [ ] `deploy.yml`에 Lambda 이미지 빌드 → ECR `rag-lambda` 푸시 → `aws lambda update-function-code` 추가
+- [x] Lambda용 Dockerfile (AWS Lambda Python 베이스, 핸들러 `app.domains.rag.lambda_handler.handler`)
+- [x] `deploy.yml`에 Lambda 이미지 빌드 → ECR `rag-lambda` 푸시 추가
+- [ ] `deploy.yml`에 `aws lambda update-function-code` 추가 (함수 생성 후)
 
 **인프라**
 - [ ] `runtime/lambda_rag.tf`: 함수, 프라이빗 앱 서브넷 ENI, S3 `raw/` 트리거, `image_uri` `ignore_changes`
