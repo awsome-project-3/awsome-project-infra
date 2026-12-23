@@ -74,7 +74,7 @@ flowchart LR
 
 ## 3단계. frontend: 정적 배포와 프론트 CI/CD
 
-브랜치 `feature/frontend-cloudfront`
+브랜치 `feature/frontend-cloudfront`, `feature/frontend-deploy-docs`(배포 확인 기록)
 
 **인프라**
 - [x] `frontend/s3.tf`: 비공개 프론트 버킷
@@ -90,20 +90,23 @@ flowchart LR
   - Secrets: `AWS_DEPLOY_ROLE_ARN`, `FRONTEND_BUCKET` (계정 ID 포함, 공개 로그 노출 방지)
   - Variables: `CLOUDFRONT_DISTRIBUTION_ID`
   - `terraform output` 값을 `gh secret set`, `gh variable set`의 `--body`로 바로 전달
-- [ ] `.github/workflows/ci.yml`: PR마다 `npm ci` → lint → 타입 체크 → `vite build` (AWS 권한 없음)
-- [ ] `.github/workflows/deploy.yml`: `develop` push 시
+- [x] `.github/workflows/ci.yml`: PR마다 `npm ci` → lint → 타입 체크 → `vite build` (AWS 권한 없음)
+- [x] `.github/workflows/deploy.yml`: `develop` push 시
   - 빌드
   - OIDC로 배포 역할 사용 (`permissions: id-token: write`)
   - 해시 파일 업로드 `Cache-Control: public, max-age=31536000, immutable`
   - `index.html`과 해시 없는 파일(`models/` 등) 업로드 `Cache-Control: no-cache`
   - CloudFront `/index.html` 무효화
   - `concurrency`로 동시 배포 방지
-- [ ] 빌드 설정: API는 코드의 상대 경로 `/api` 사용(별도 변수 불필요), `VITE_*`에 비밀값 금지
+- [x] `.github/dependabot.yml`: 외부 액션 월 1회 업데이트 확인
+- [ ] `develop` 룰셋에 `verify` 검사 통과 필수 추가
+- [x] 빌드 설정: API는 코드의 상대 경로 `/api` 사용(별도 변수 불필요), `VITE_*`에 비밀값 금지
 - [ ] 룰셋: `develop` Squash, `main` Merge commit, 조직 관리자 우회(PR 전용)
 
 **완료 확인**
 - [x] 테스트용 `index.html` 업로드 후 CloudFront 주소 접속, 하위 주소 새로고침, S3 직접 접근 차단
-- [ ] `develop` 머지 시 자동 배포, 하위 경로 새로고침 시 404 없음
+- [x] `develop` 머지 시 자동 배포, 하위 경로 새로고침 시 404 없음
+- `/api/*`는 백엔드 미구축으로 미연결, 7단계에서 연결 예정
 
 ## 4단계. foundation (2차): 네트워크와 장수명 리소스
 
@@ -165,7 +168,7 @@ flowchart LR
 브랜치 `feature/frontend-api-origin`
 
 **인프라**
-- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (캐시 비활성화)
+- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (캐시 비활성화, SPA 라우팅 함수 미연결)
 - [ ] 오리진 비밀 헤더 적용 (백엔드 헤더 검증 미들웨어 배포 후)
 
 **완료 확인**

@@ -2,7 +2,7 @@
 
 | 단계 | 브랜치 | 상태 | 작업일 | 관련 결정 |
 | --- | --- | --- | --- | --- |
-| 3 | `feature/frontend-cloudfront` | 🟡 진행 중 | 2026-12-23 | [D-005](../decisions/D-005-frontend-static-deploy.md), [D-011](../decisions/D-011-domain-and-origin-protection.md) |
+| 3 | `feature/frontend-cloudfront`, `feature/frontend-deploy-docs` | 🟢 완료 | 2026-12-23 | [D-005](../decisions/D-005-frontend-static-deploy.md), [D-011](../decisions/D-011-domain-and-origin-protection.md) |
 
 ## 1. 목표
 
@@ -123,10 +123,43 @@ IAM 정책 시뮬레이터(`aws iam simulate-principal-policy`)로 확인. 실�
 | `npm ci`, lint, 빌드 | 프론트 `develop` 임시 복제본에서 통과 |
 | 업로드 명령 | `--dryrun`으로 빌드 결과 207개 파일 모두 포함 확인 |
 
-### 6-5. 후속 확인
+### 6-5. 프론트 워크플로 검토 (2026-12-23)
 
-- GitHub Actions의 실제 역할 인증과 자동 배포: 프론트 저장소에 워크플로 추가 후 확인
-- 테스트용 `index.html`은 첫 자동 배포 시 덮어쓰기
+| 구분 | 확인 내용 | 결과 |
+| --- | --- | --- |
+| 보안 | 외부 액션 5개의 고정 해시와 공식 버전 태그 대조 | 모두 일치 |
+| 보안 | AWS 권한 부여 범위 | 배포 작업에만 부여, 빌드·검사에는 없음 |
+| 보안 | 저장된 AWS Access Key | 없음 |
+| 유지보수 | Node 버전 관리 위치 | `package.json` 한 곳 |
+| 유지보수 | 동시 배포, 멈춘 작업 | 순차 실행, 10분 후 자동 종료 |
+
+### 6-6. 첫 자동 배포 (2026-12-23)
+
+프론트 저장소 `develop`에 워크플로를 병합한 뒤 `gh run view`, `curl`, 브라우저로 확인
+
+| 구분 | 확인 내용 | 결과 |
+| --- | --- | --- |
+| CI | `verify` (lint, 타입 체크, 빌드) | 성공 |
+| Deploy | `build` | 성공 |
+| Deploy | `deploy` (OIDC 역할 인증, 업로드, 캐시 갱신) | 성공 |
+| 로그 | 계정 ID, 버킷 이름 | CI·Deploy 로그에서 0건, `***`로 가려짐 |
+| 첫 화면 | 테스트 페이지 대신 실제 서비스 화면 | 표시됨 |
+| 하위 주소 새로고침 | `/login` 브라우저 새로고침 | 200, 로그인 화면 유지 |
+| HTTPS 전환 | `http://` 주소 접속 | 301 |
+| 보안 헤더 | 6-2의 5종 | 모든 응답에 적용 |
+
+캐시 설정
+
+| 파일 | `Cache-Control` | 결과 |
+| --- | --- | --- |
+| `assets/*` (JS, CSS) | `public, max-age=31536000, immutable` | 일치 |
+| `index.html` | `no-cache` | 일치 |
+| `models/*.onnx` | `no-cache` | 일치 |
+
+### 6-7. 후속 확인
+
+- `/api/*`: 백엔드 미구축으로 미연결, 7단계에서 연결 예정. 현재 로그인 등 API가 필요한 기능은 동작하지 않음
+- 프론트 저장소 룰셋의 `verify` 검사 통과 필수: 미설정
 - 인프라 PR의 plan 워크플로(선택 작업)는 미작성, 2단계 후속 확인 항목 유지
 
 ## 7. 이슈와 해결
@@ -137,9 +170,14 @@ IAM 정책 시뮬레이터(`aws iam simulate-principal-policy`)로 확인. 실�
   - 결정: 계정 ID가 포함된 `AWS_DEPLOY_ROLE_ARN`, `FRONTEND_BUCKET`은 Secrets, `CLOUDFRONT_DISTRIBUTION_ID`는 Variables에 등록
   - 등록: `terraform output` 값을 `gh secret set`, `gh variable set`의 `--body`로 바로 전달, 화면과 파일에 출력하지 않음
   - 추가: 배포 워크플로의 AWS 인증 단계에 `mask-aws-account-id: true` 적용
-  - 확인: `gh secret list`, `gh variable list`에서 이름 3개 확인 (2026-12-23). 실제 로그의 가림 여부는 첫 배포에서 확인
+  - 확인: `gh secret list`, `gh variable list`에서 이름 3개 확인 (2026-12-23). 첫 배포 로그에서 계정 ID와 버킷 이름 0건 확인
+- 검사 이름 중복: `ci.yml`과 `deploy.yml`의 작업 이름이 모두 `build`라 필수 검사 지정 시 구분 불가. `ci.yml`의 작업 이름을 `verify`로 변경
+- 줄바꿈 차이로 재실행 plan에 변경 1건 표시: Windows에서 브랜치 전환 시 Git이 `spa-rewrite.js`의 줄바꿈을 LF에서 CRLF로 변환. 코드 내용은 배포본과 동일하고 서비스 영향 없음. 해결 방법 결정 후 기록
+- 고정한 외부 액션의 업데이트 누락: 해시 고정 시 보안 수정이 자동 반영되지 않음. Dependabot 월 1회 확인 추가
+- `/api/*` 연결 전 응답: SPA 라우팅 함수가 `/api/*` 조회 요청에도 `index.html`을 200으로 반환, 로그인 등 전송 요청은 403. 7단계에서 `/api/*` 동작을 분리하고 SPA 함수를 연결하지 않음
 
 ## 8. 다음 단계
 
-- 프론트 저장소에 `ci.yml`, `deploy.yml` 추가: [전달 문서](../handoff/frontend/ci-and-deploy.md)
+- 프론트 저장소 `develop` 룰셋에 `verify` 검사 통과 필수 추가: [전달 문서](../handoff/frontend/ci-and-deploy.md)
 - 4단계: 네트워크와 장수명 리소스
+- 7단계: CloudFront `/api/*` → ALB 연결
