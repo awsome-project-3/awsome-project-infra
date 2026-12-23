@@ -159,7 +159,7 @@ IAM 정책 시뮬레이터(`aws iam simulate-principal-policy`)로 확인. 실�
 ### 6-7. 후속 확인
 
 - `/api/*`: 백엔드 미구축으로 미연결, 7단계에서 연결 예정. 현재 로그인 등 API가 필요한 기능은 동작하지 않음
-- 프론트 저장소 룰셋의 `verify` 검사 통과 필수: 미설정
+- 프론트 저장소 룰셋: `develop`, `main` 모두 `verify` 통과 필수, 병합 방식은 `develop` Squash, `main` Merge commit 확인 (2026-12-23)
 - 인프라 PR의 plan 워크플로(선택 작업)는 미작성, 2단계 후속 확인 항목 유지
 
 ## 7. 이슈와 해결
@@ -180,6 +180,5 @@ IAM 정책 시뮬레이터(`aws iam simulate-principal-policy`)로 확인. 실�
 
 ## 8. 다음 단계
 
-- 프론트 저장소 `develop` 룰셋에 `verify` 검사 통과 필수 추가: [전달 문서](../handoff/frontend/ci-and-deploy.md)
 - 4단계: 네트워크와 장수명 리소스
 - 7단계: CloudFront `/api/*` → ALB 연결

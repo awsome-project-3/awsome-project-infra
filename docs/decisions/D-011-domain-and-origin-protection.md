@@ -28,6 +28,16 @@
 | CloudFront → ALB | HTTP + 보호 2종 | HTTPS (ACM) |
 | ACM | 미사용 | 2장 (무료) |
 
+**HTTPS 확인 방법**
+
+운영 모드의 백엔드는 HTTPS 요청만 허용. CloudFront → ALB가 HTTP라서 원래 접속 방식을 확인할 방법 필요
+
+| 항목 | 전달 헤더를 그대로 신뢰 | ✅ 비밀 헤더 일치 시 HTTPS로 인정 |
+| --- | --- | --- |
+| 근거 | `CloudFront-Forwarded-Proto` 등 헤더 값 | 우리 CloudFront를 거친 요청만 `X-Origin-Verify` 보유 |
+| 위조 | 헤더를 꾸며 보낼 수 있음 | 비밀값을 모르면 불가 |
+| 전제 | - | CloudFront `/api/*`가 HTTPS 요청만 전달 |
+
 **오리진 보호 2종**
 
 | 보호 | 방식 | 차단 단계 | 담당 |
@@ -39,17 +49,19 @@
 
 1. 사용자 구간은 기본 인증서로 HTTPS 보장
 2. ①만으로는 다른 AWS 고객의 CloudFront 경유 요청 차단 불가 → ② 추가
-3. ②를 ALB 규칙에 두면 비밀값이 Git에 평문 저장 → 미들웨어 검증
+3. CloudFront가 HTTPS 요청만 전달하면 ② 일치가 곧 HTTPS 접속의 증거 → 별도 헤더를 신뢰하지 않아도 됨
+4. ②를 ALB 규칙에 두면 비밀값이 Git에 평문 저장 → 미들웨어 검증
 
 ## 4. 영향
 
 - **인프라**
   - [ ] `runtime/security_groups.tf`에 ALB 보안 그룹 (CloudFront prefix list)
-  - [ ] `foundation/secrets.tf`에 오리진 헤더 비밀값
+  - [x] `foundation/secrets.tf`에 오리진 헤더 비밀값
   - [ ] External Secrets로 `ORIGIN_VERIFY_SECRET` 주입
   - [ ] CloudFront `/api/*` 오리진에 커스텀 헤더 추가 (백엔드 배포 후)
+  - [ ] CloudFront `/api/*`는 HTTPS만 허용 (`https-only`)
 - **백엔드**
-  - [ ] 헤더 검증 미들웨어 → [handoff/backend/origin-verify-header.md](../handoff/backend/origin-verify-header.md)
+  - [ ] 헤더 검증 미들웨어와 HTTPS 인정 처리. 로그인에 필요하므로 6단계 API 배포에 포함 → [handoff/backend/origin-verify-header.md](../handoff/backend/origin-verify-header.md)
 - **프론트**: 해당 없음
 
 ## 5. 전환 조건
@@ -66,3 +78,8 @@
 3. ② 비밀값 생성·주입, CloudFront 헤더 활성화
 4. ALB 직접 요청 시 차단 확인
 
+### 6-2. 이력
+
+| 날짜 | 이전 | 변경 | 이유 |
+| --- | --- | --- | --- |
+| 2026-12-23 | 비밀 헤더는 직접 접근 차단에만 사용 | HTTPS 확인에도 사용, 백엔드 작업을 6단계로 이동 | 운영 모드에서 `request.url.scheme`이 `http`로 보여 로그인이 거부됨 |

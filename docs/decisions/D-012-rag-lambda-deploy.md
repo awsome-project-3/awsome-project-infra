@@ -14,6 +14,7 @@
 ## 1. 배경
 
 - 학습 자료 업로드 → S3 `raw/` → 이벤트 → Lambda → 추출·청킹 → Bedrock 임베딩 → RDS(pgvector)
+- 업로드 방법: 서비스 API, S3 직접 업로드, 관리 명령 `ingest` ([6-3](#6-3-학습-자료-업로드-방법))
 - 진입점: 백엔드 `app.domains.rag.lambda_handler.handler`
 - VPC 연결 필요: RDS가 프라이빗 데이터 서브넷에 있음. 프라이빗 앱 서브넷에 ENI를 만들어 연결
 - 권한: S3 읽기, Bedrock 호출, Secrets Manager 읽기
@@ -71,8 +72,8 @@ flowchart TB
 ## 4. 영향
 
 - **인프라**
-  - [ ] `foundation/ecr.tf`에 `rag-lambda` 저장소
-  - [ ] `foundation/vpc_endpoints.tf`에 S3 게이트웨이 엔드포인트
+  - [x] `foundation/ecr.tf`에 `rag-lambda` 저장소
+  - [x] `foundation/vpc_endpoints.tf`에 S3 게이트웨이 엔드포인트
   - [ ] `runtime/lambda_rag.tf` (`image_uri`는 `ignore_changes`, `vpc_config`는 프라이빗 앱 서브넷 2개 + Lambda 보안 그룹)
   - [ ] `runtime/security_groups.tf`에 Lambda → RDS 허용
   - [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
@@ -106,3 +107,22 @@ flowchart TB
 
 - ENI(Elastic Network Interface): 서브넷에 붙는 가상 네트워크 카드. Lambda는 실행 위치와 무관하게 ENI를 통해 VPC 안 리소스처럼 통신
 - 앱 서브넷 선택 이유: 데이터 서브넷은 인터넷 경로가 없어 Bedrock 호출 불가. 데이터 서브넷은 DB 전용으로 유지 (D-006)
+
+### 6-3. 학습 자료 업로드 방법
+
+Lambda는 DB(`document_versions`)에 등록된 경로의 파일만 처리. 등록되지 않은 파일은 `UNREGISTERED`로 종료
+
+| 자료 | 방법 | 처리 |
+| --- | --- | --- |
+| DB에 등록된 자료 | DB의 `s3_key`와 같은 경로로 S3에 직접 업로드. 파일 내용(SHA-256)이 DB와 같아야 함 | Lambda 자동 처리 |
+| 새 자료 | `python -m app.domains.rag.cli ingest` (DB 등록 후 S3 업로드) | Lambda 자동 처리 |
+| 서비스 화면 업로드 | 백엔드 API가 DB 등록 후 S3 업로드 | Lambda 자동 처리 |
+
+- 직접 업로드는 DB 복원과 Lambda 트리거 연결 후 진행. 먼저 올리면 이벤트가 발생하지 않음
+- 같은 버전의 업로드 이벤트는 1회만 처리, 이후 `SKIPPED`
+
+### 6-4. 이력
+
+| 날짜 | 이전 | 변경 | 이유 |
+| --- | --- | --- | --- |
+| 2026-12-23 | 서비스 API 업로드만 기록 | S3 직접 업로드, `ingest` 명령 추가 | 운영자가 학습 자료를 직접 올리는 방식으로 결정 |

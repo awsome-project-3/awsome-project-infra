@@ -22,7 +22,7 @@
 | 6 | `feature/gitops-bootstrap` | Argo CD, platform, redis, api, 백엔드 CI/CD | - |
 | 7 | `feature/frontend-api-origin` | CloudFront `/api/*` → ALB 연결 | - |
 | 8 | `feature/runtime-rag-lambda` | RAG Lambda, Lambda CI/CD | 사용량만큼 |
-| 9 | `feature/ci-terraform`, `feature/gitops-monitoring` | Terraform 자동 apply, 관측 스택 | 노드 자원 |
+| 9 | `feature/gitops-monitoring`, `feature/ci-terraform` | Prometheus·Grafana와 관리자 화면 연동, Terraform 자동 apply | 노드 자원 |
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "step", "nodeSpacing": 60, "rankSpacing": 70, "padding": 20}, "themeVariables": {"fontSize": "14px"}}}%%
@@ -99,7 +99,7 @@ flowchart LR
   - CloudFront `/index.html` 무효화
   - `concurrency`로 동시 배포 방지
 - [x] `.github/dependabot.yml`: 외부 액션 월 1회 업데이트 확인
-- [ ] `develop` 룰셋에 `verify` 검사 통과 필수 추가
+- [x] `develop`, `main` 룰셋에 `verify` 검사 통과 필수 추가
 - [x] 빌드 설정: API는 코드의 상대 경로 `/api` 사용(별도 변수 불필요), `VITE_*`에 비밀값 금지
 - [ ] 룰셋: `develop` Squash, `main` Merge commit, 조직 관리자 우회(PR 전용)
 
@@ -117,16 +117,19 @@ flowchart LR
 - [ ] 백엔드 전달 문서 공유: [handoff/backend/](handoff/README.md)
 
 **인프라**
-- [ ] `network.tf`: VPC, 서브넷 3계층 × AZ 2, IGW, NAT 1개, 라우트 테이블
-- [ ] `vpc_endpoints.tf`: S3 게이트웨이 엔드포인트 (프라이빗 앱 서브넷 라우트 테이블)
-- [ ] `ecr.tf`: `api`, `rag-lambda` 저장소
-- [ ] `s3_content.tf`: 콘텐츠·로그 버킷 (`raw/` 이벤트 대상)
-- [ ] `secrets.tf`: DB, JWT, OpenAI 키, 오리진 헤더 비밀값 그릇
-- [ ] `github_oidc.tf`: `awsome-prod-backend-ci` 역할 추가 (ECR 푸시)
-- [ ] 비밀값 실제 값은 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
+- [x] `network.tf`: VPC, 서브넷 3계층 × AZ 2, IGW, NAT 1개(변수로 끄기 가능), 라우트 테이블
+- [x] `vpc_endpoints.tf`: S3 게이트웨이 엔드포인트 (프라이빗 앱 서브넷 라우트 테이블)
+- [x] `ecr.tf`: `api`, `rag-lambda` 저장소
+- [x] `s3_content.tf`: 콘텐츠 버킷 (`raw/` 이벤트 대상)
+- [x] `secrets.tf`: DB, JWT, OpenAI 키, 오리진 헤더 비밀값 그릇
+- [x] `github_oidc.tf`: `awsome-prod-backend-ci` 역할 추가 (ECR 푸시)
+- [ ] 비밀값 실제 값은 사용하는 단계(5~7단계)에서 콘솔·CLI로 입력 (Terraform 코드·state에 평문 저장 금지)
+- [x] 코드 작성, `plan` 확인 (생성 39, 변경 0, 삭제 0)
+- [x] `apply`, 재실행 `plan` 변경 없음
+- [x] 진행 기록: [build-log/04-foundation-network.md](build-log/04-foundation-network.md)
 
 **완료 확인**
-- [ ] 프라이빗 서브넷 라우트: 앱 → NAT, 데이터 → 인터넷 경로 없음
+- [x] 프라이빗 서브넷 라우트: 앱 → NAT, 데이터 → 인터넷 경로 없음
 
 ## 5단계. runtime: 컴퓨팅과 데이터
 
@@ -134,7 +137,7 @@ flowchart LR
 
 **인프라**
 - [ ] `security_groups.tf`: ALB(CloudFront prefix list만), RDS(앱·Lambda만), Lambda
-- [ ] `eks.tf`: 클러스터, 노드그룹, 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent)
+- [ ] `eks.tf`: 클러스터, 노드그룹(Prometheus·Grafana 메모리 포함해 크기 결정), 필수 애드온 (vpc-cni, coredns, kube-proxy, pod-identity-agent)
 - [ ] `rds.tf`: PostgreSQL + pgvector, Single-AZ, 서브넷 그룹 AZ 2개, 자동 백업
 - [ ] `pod_identity.tf`: api(Bedrock·S3·Secrets), ALB 컨트롤러, External Secrets 권한
 - [ ] `observability.tf`: CloudWatch 로그 그룹·알람
@@ -142,6 +145,7 @@ flowchart LR
 
 **완료 확인**
 - [ ] `kubectl get nodes` 정상, RDS 엔드포인트 확인
+- [ ] 로컬 기준 DB 덤프 복원, 테이블별 행 수 일치, 계정 비밀번호 변경
 
 ## 6단계. gitops: 클러스터 배포와 백엔드 CI/CD
 
@@ -152,12 +156,13 @@ flowchart LR
 - [ ] `.github/workflows/ci.yml`: PR마다 테스트
 - [ ] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그) → 인프라 저장소 `develop`의 `gitops/apps/api/values.yaml` 이미지 태그 갱신
 - [ ] 인프라 저장소 태그 갱신 권한 (배포 키 또는 GitHub App 토큰)
+- [ ] 비밀 헤더 검증과 HTTPS 인정 처리 ([전달 문서](handoff/backend/origin-verify-header.md))
 - [ ] 룰셋: `develop` Squash, `main` Merge commit
 
 **인프라**
 - [ ] Argo CD 설치 (최초 1회 `helm install`), `root-app.yaml` 적용
 - [ ] `gitops/platform`: 네임스페이스, StorageClass, ALB 컨트롤러, External Secrets
-- [ ] `gitops/apps/redis`: StatefulSet 1Gi, 내부 Service
+- [ ] `gitops/apps/redis`: StatefulSet 1Gi, 디스크 저장(AOF), 내부 Service
 - [ ] `gitops/apps/api`: Helm 차트 (Deployment, Service, Ingress, ServiceAccount, ExternalSecret, ConfigMap, 마이그레이션 Job)
 
 **완료 확인**
@@ -168,12 +173,13 @@ flowchart LR
 브랜치 `feature/frontend-api-origin`
 
 **인프라**
-- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (캐시 비활성화, SPA 라우팅 함수 미연결)
+- [ ] ALB 주소를 변수에 입력, CloudFront `/api/*` 동작 추가 (HTTPS만 허용, 캐시 비활성화, SPA 라우팅 함수 미연결)
 - [ ] 오리진 비밀 헤더 적용 (백엔드 헤더 검증 미들웨어 배포 후)
 
 **완료 확인**
 - [ ] 브라우저 → CloudFront → ALB → FastAPI 호출 정상
 - [ ] ALB 주소로 직접 요청 시 차단
+- [ ] 운영 주소에서 로그인 성공
 
 ## 8단계. RAG Lambda
 
@@ -188,18 +194,28 @@ flowchart LR
 - [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
 
 **완료 확인**
-- [ ] 학습 자료 업로드 → Lambda 실행 → RDS 벡터 저장
+- [ ] 기존 학습 자료 30개를 S3에 직접 업로드 → Lambda 실행 → RDS 벡터 저장
 
 ## 9단계. 자동화와 관측
 
-브랜치 `feature/ci-terraform`, `feature/gitops-monitoring`
+브랜치 `feature/gitops-monitoring`, `feature/ci-terraform`
 
-**인프라**
+**필수: 모니터링과 관리자 화면 연동**
+- [ ] `gitops/monitoring`: Prometheus, Grafana
+- [ ] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
+- [ ] Grafana 접속 방식 결정 (외부 공개 여부)
+- [ ] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
+- 시간이 부족하면 8단계보다 먼저 진행. AI 튜터는 Lambda 없이 동작
+
+**자동화**
 - [ ] `awsome-prod-tf-apply` 역할: 인프라 저장소 `develop` 전용, AWSome 리소스 범위
 - [ ] `.github/workflows/terraform-apply.yml`: `develop` push 시 변경 레이어 apply
 - [ ] 룰셋에 "plan 통과 필수" 추가
 - [ ] PR 검사에 Terraform 보안 정적 분석 추가 (Checkov 또는 tfsec)
-- [ ] `gitops/monitoring`: OTel Collector, Prometheus, Grafana, n8n
+
+**확장**
+- n8n 알림, OTel 추적, `vision_alerts`: [확장 계획](expansion/README.md#알림과-추적)
 
 **완료 확인**
-- [ ] PR plan 코멘트, develop 병합 시 자동 apply, Grafana 대시보드
+- [ ] Grafana 대시보드 표시, 관리자 시스템 상태 화면에 실제 값 표시
+- [ ] PR plan 코멘트, develop 병합 시 자동 apply

@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 반영 완료 (룰셋의 필수 검사 설정만 남음) |
+| 상태 | 반영 완료 |
 | 대상 | 프론트 저장소 |
 | 관련 결정 | [D-003](../../decisions/D-003-terraform-change-flow.md), [D-005](../../decisions/D-005-frontend-static-deploy.md) |
 
@@ -16,7 +16,7 @@
 - [x] `.github/workflows/deploy.yml` 추가
 - [x] `.github/dependabot.yml` 추가
 - [x] `develop` 병합 후 Actions 성공, 접속 주소 화면, 하위 주소 새로고침 확인
-- [ ] `develop` 룰셋에 `verify` 검사 통과 필수 추가 (`ci.yml` 최초 실행 후)
+- [x] `develop`, `main` 룰셋에 `verify` 검사 통과 필수 추가 (`ci.yml` 최초 실행 후)
 
 ### GitHub Secrets와 Variables
 

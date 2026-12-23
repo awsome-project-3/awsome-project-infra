@@ -22,7 +22,7 @@
 
 | 리소스 | 위치 | 근거 |
 | --- | --- | --- |
-| S3 콘텐츠·로그 버킷 | `foundation` | `runtime` 종료 시 학습 자료 원본 보존 |
+| S3 콘텐츠 버킷 | `foundation` | `runtime` 종료 시 학습 자료 원본 보존 |
 | Secrets Manager | `foundation` | 삭제 후 7~30일 동일 이름 재생성 불가 |
 | ECR | `foundation` | 재생성 시 배포할 이미지 필요 |
 | S3 게이트웨이 엔드포인트 | `foundation` | 네트워크와 같은 수명. 파드·Lambda가 NAT 없이 S3에 접근해 NAT 데이터 처리 요금 절감. 엔드포인트 자체는 무료 |
@@ -74,3 +74,8 @@
 | ECR | api | api, rag-lambda | [D-012](D-012-rag-lambda-deploy.md) |
 | 문서 | `.github/docs/` | `docs/` | 규칙·구조·결정·확장·전달 사항 분리 |
 
+### 6-2. 이력
+
+| 날짜 | 이전 | 변경 | 이유 |
+| --- | --- | --- | --- |
+| 2026-12-23 | S3 콘텐츠·로그 버킷 | S3 콘텐츠 버킷 | 로그 버킷을 사용하는 리소스 없음. [확장 계획](../expansion/README.md#로그-버킷)으로 이동 |

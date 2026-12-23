@@ -9,7 +9,7 @@
 | 구분 | 내용 |
 | --- | --- |
 | **결정** | VPC `10.42.0.0/16`, AZ 2개 × 서브넷 3계층, NAT Gateway 1개, RDS Single-AZ |
-| **이유** | NAT·Multi-AZ는 변수 하나로 전환 가능해 비용 우선으로 시작 |
+| **이유** | NAT·Multi-AZ는 변수 하나로 전환 가능해 비용 우선으로 시작. NAT는 변수로 끄기 가능 |
 
 ## 1. 배경
 
@@ -38,13 +38,15 @@
 
 1. NAT 장애 영향은 외부 송신에 한정. 사용자 접속과 DB 연결은 영향 없음
 2. NAT 개수와 RDS Multi-AZ는 변수 하나로 전환 가능 (Two-way door)
-3. 서브넷 그룹을 처음부터 AZ 2개로 구성해 Multi-AZ 전환 시 재구성 불필요
+3. `runtime`을 종료해도 NAT는 `foundation`에 남아 월 약 47달러 발생 → NAT만 끄는 변수 추가
+4. 서브넷 그룹을 처음부터 AZ 2개로 구성해 Multi-AZ 전환 시 재구성 불필요
 
 ## 4. 영향
 
 - **인프라**
-  - [ ] `foundation/network.tf`에 서브넷 6개, IGW, NAT 1개, 라우트 테이블
-  - [ ] 변수 `single_nat_gateway = true`, `rds_multi_az = false`
+  - [x] `foundation/network.tf`에 서브넷 6개, IGW, NAT 1개, 라우트 테이블
+  - [x] 변수 `enable_nat_gateway = true`, `single_nat_gateway = true`
+  - [ ] 변수 `rds_multi_az = false`
 - **백엔드**: 해당 없음
 - **프론트**: 해당 없음
 
@@ -73,3 +75,20 @@
 | RDS 인스턴스 | 아님 | 1대 |
 | NAT Gateway | 아님 | 1개 |
 
+- AZ-a는 `ap-northeast-2a`, AZ-b는 `ap-northeast-2c` 사용
+
+### 6-3. NAT 변수
+
+| `enable_nat_gateway` | `single_nat_gateway` | 결과 |
+| --- | --- | --- |
+| `true` | `true` | NAT 1개, 두 AZ 공용 (현재) |
+| `true` | `false` | AZ마다 1개 |
+| `false` | - | NAT와 공인 IP 삭제, 다른 리소스 유지. 앱 서브넷의 외부 통신 불가 |
+
+- 끄는 시점: `runtime` 종료 후. EKS가 실행 중이면 이미지 다운로드와 외부 AI 호출 실패
+
+### 6-4. 이력
+
+| 날짜 | 이전 | 변경 | 이유 |
+| --- | --- | --- | --- |
+| 2026-12-23 | NAT 개수만 변수로 전환 | NAT 사용 여부 변수 추가 | 클러스터 종료 기간의 고정비 제거 |

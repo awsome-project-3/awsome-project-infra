@@ -25,15 +25,15 @@
 
 | 번호 | 제목 | 한 줄 요약 | 상태 | 영향 저장소 |
 | --- | --- | --- | --- | --- |
-| [D-006](D-006-network.md) | 네트워크 구성 | AZ 2개 × 3계층, NAT 1개, RDS Single-AZ | 🟢 | 인프라 |
-| [D-011](D-011-domain-and-origin-protection.md) | 도메인 미사용과 오리진 보호 | 기본 인증서, ALB 보호 2종 | 🟢 | 인프라, 백엔드 |
+| [D-006](D-006-network.md) | 네트워크 구성 | AZ 2개 × 3계층, NAT 1개(변수로 끄기 가능), RDS Single-AZ | 🟢 | 인프라 |
+| [D-011](D-011-domain-and-origin-protection.md) | 도메인 미사용과 오리진 보호 | 기본 인증서, ALB 보호 2종, 비밀 헤더로 HTTPS 확인 | 🟢 | 인프라, 백엔드 |
 
 ### 데이터
 
 | 번호 | 제목 | 한 줄 요약 | 상태 | 영향 저장소 |
 | --- | --- | --- | --- | --- |
-| [D-004](D-004-db-migration.md) | DB 마이그레이션 실행 방식 | Alembic PreSync Job | 🟢 | 인프라, 백엔드 |
-| [D-009](D-009-redis.md) | Redis 운영 방식 | ElastiCache 대신 클러스터 내부 StatefulSet | 🟢 | 인프라, 백엔드 |
+| [D-004](D-004-db-migration.md) | DB 마이그레이션 실행 방식 | 첫 DB는 덤프 복원, 이후 Alembic PreSync Job | 🟢 | 인프라, 백엔드 |
+| [D-009](D-009-redis.md) | Redis 운영 방식 | ElastiCache 대신 클러스터 내부 StatefulSet, 디스크 저장 | 🟢 | 인프라, 백엔드 |
 
 ### 배포
 
@@ -97,7 +97,7 @@ flowchart LR
 | 번호 | 협의 대상 | 내용 | 전달 문서 |
 | --- | --- | --- | --- |
 | D-010 | 백엔드 | MCP·LiteLLM 인프로세스 구조 확정, 성능 개선 | [mcp-performance.md](../handoff/backend/mcp-performance.md) |
-| D-011 | 백엔드 | 비밀 헤더 검증 미들웨어 | [origin-verify-header.md](../handoff/backend/origin-verify-header.md) |
+| D-011 | 백엔드 | 비밀 헤더 검증 미들웨어, HTTPS 인정 처리 | [origin-verify-header.md](../handoff/backend/origin-verify-header.md) |
 | D-012 | 백엔드 | Lambda Dockerfile, CI 코드 갱신 | [rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md) |
 | D-004 | 백엔드 | Alembic 파일 커밋 | [rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md) |
 

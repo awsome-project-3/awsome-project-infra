@@ -92,11 +92,12 @@ flowchart TB
 | --- | --- |
 | 브라우저 → CloudFront | HTTPS 443, CloudFront 기본 인증서(`*.cloudfront.net`). 도메인 미사용 |
 | CloudFront → S3 | OAC로 비공개 버킷 접근 |
-| CloudFront → ALB | `/api/*` 전달, 캐시 비활성화. HTTP + 보안 그룹 + 비밀 헤더 ([D-011](decisions/D-011-domain-and-origin-protection.md)) |
+| CloudFront → ALB | `/api/*` 전달, 캐시 비활성화. HTTP + 보안 그룹 + 비밀 헤더. 헤더 일치 시 백엔드가 HTTPS 접속으로 인정 ([D-011](decisions/D-011-domain-and-origin-protection.md)) |
 | ALB → FastAPI | HTTP 8000. ALB는 Ingress로 생성 |
 | FastAPI → MCP·LiteLLM | 같은 파드 안 인프로세스 호출 ([D-010](decisions/D-010-llm-mcp-in-process.md)) |
-| FastAPI → Redis | 클러스터 내부 Service ([D-009](decisions/D-009-redis.md)) |
+| FastAPI → Redis | 클러스터 내부 Service. 로그인 보조 데이터와 응시 중 답안 저장 ([D-009](decisions/D-009-redis.md)) |
 | FastAPI → S3 콘텐츠 버킷 | 학습 자료 업로드(`raw/`). S3 게이트웨이 엔드포인트 경유, NAT 미사용 |
+| 운영자 → S3 콘텐츠 버킷 | 학습 자료 직접 업로드(`raw/`). DB에 등록된 경로만 처리 |
 | S3 콘텐츠 버킷 → Lambda | `raw/` 업로드 이벤트로 호출 |
 | Lambda → VPC | 프라이빗 앱 서브넷의 ENI로 연결. 네트워크 출입과 보안 그룹은 ENI 기준 ([D-012](decisions/D-012-rag-lambda-deploy.md)) |
 | FastAPI·Lambda → RDS | TCP 5432, 프라이빗 데이터 서브넷 |
@@ -105,7 +106,7 @@ flowchart TB
 
 ## 네트워크
 
-VPC `10.42.0.0/16`, AZ 2개. CIDR은 할당 전 예시.
+VPC `10.42.0.0/16`, AZ 2개. AZ-a는 `ap-northeast-2a`, AZ-b는 `ap-northeast-2c`.
 
 | 서브넷 | AZ-a | AZ-b | 기본 경로 |
 | --- | --- | --- | --- |
@@ -124,14 +125,14 @@ VPC `10.42.0.0/16`, AZ 2개. CIDR은 할당 전 예시.
 | 위치 | 관리 대상 |
 | --- | --- |
 | `terraform/bootstrap` | 원격 상태 S3 버킷 |
-| `terraform/foundation` | VPC·서브넷·IGW·NAT, S3 게이트웨이 엔드포인트, ECR(api, rag-lambda), S3 콘텐츠·로그 버킷, Secrets Manager, CI 역할 (GitHub OIDC 공급자는 계정의 기존 것 조회, [D-013](decisions/D-013-shared-aws-account.md)) |
+| `terraform/foundation` | VPC·서브넷·IGW·NAT, S3 게이트웨이 엔드포인트, ECR(api, rag-lambda), S3 콘텐츠 버킷, Secrets Manager, CI 역할 (GitHub OIDC 공급자는 계정의 기존 것 조회, [D-013](decisions/D-013-shared-aws-account.md)) |
 | `terraform/runtime` | EKS·노드그룹·필수 애드온, RDS, RAG Lambda, 보안 그룹, Pod Identity 권한, CloudWatch, 종료 설정 |
 | `terraform/frontend` | 프론트 S3, CloudFront·OAC·SPA 함수, 프론트 배포 역할 |
 | `gitops/argocd` | Argo CD 설치값, 루트 앱, Application 정의 |
 | `gitops/platform` | 네임스페이스, StorageClass, AWS Load Balancer Controller, External Secrets |
 | `gitops/apps/api` | FastAPI Deployment·Service·Ingress·ServiceAccount·ExternalSecret·ConfigMap·마이그레이션 Job |
 | `gitops/apps/redis` | Redis StatefulSet·Service |
-| `gitops/monitoring` | OTel Collector, Prometheus, Grafana, n8n |
+| `gitops/monitoring` | Prometheus, Grafana (n8n, OTel은 [확장](expansion/README.md#알림과-추적)) |
 | 백엔드 저장소 | 테스트, API·Lambda 이미지 빌드, ECR 푸시, 인프라 저장소 이미지 태그 갱신, Lambda 코드 갱신 |
 | 프론트 저장소 | 검증, Vite 빌드, S3 업로드, CloudFront 무효화 |
 
@@ -192,7 +193,7 @@ flowchart LR
 | 6 | Argo CD, `gitops/platform`, `gitops/apps` + 백엔드 CI/CD |
 | 7 | `terraform/frontend` 갱신: CloudFront `/api/*` → ALB |
 | 8 | `terraform/runtime`: RAG Lambda + Lambda CI/CD |
-| 9 | Terraform 자동 apply, `gitops/monitoring` |
+| 9 | `gitops/monitoring`과 관리자 화면 연동, Terraform 자동 apply |
 
 - 비용이 거의 없는 1~3단계로 프론트를 먼저 배포하고, 4단계부터 고정비 발생
 - 단계별 작업과 브랜치: [build-plan.md](build-plan.md)
@@ -201,7 +202,7 @@ flowchart LR
 
 | 원칙 | 내용 | 적용 |
 | --- | --- | --- |
-| YAGNI | 지금 필요한 것만 구현 | `modules/` 보류, 단일 환경, 모니터링은 후순위 |
+| YAGNI | 지금 필요한 것만 구현 | `modules/` 보류, 단일 환경, 알림(n8n)·추적(OTel)은 확장 |
 | One-way / Two-way door | 되돌리기 어려운 결정만 신중히 | CIDR·상태 위치·이름 규칙은 사전 확정, 노드 크기·NAT 개수는 변수로 조정 |
 | 책임 분리 | 인프라는 자리와 권한, 배포 행위는 앱 저장소 | ECR·버킷·역할은 인프라, 빌드·업로드는 앱 저장소 |
 | 단일 소유 | 리소스 하나에 관리 도구 하나 | ALB는 Ingress, 함수 설정은 Terraform·코드는 CI |
