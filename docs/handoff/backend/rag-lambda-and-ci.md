@@ -6,6 +6,8 @@
 | 대상 | 백엔드 저장소 (CI, RAG 담당) |
 | 관련 결정 | [D-004](../../decisions/D-004-db-migration.md), [D-007](../../decisions/D-007-branch-strategy.md), [D-012](../../decisions/D-012-rag-lambda-deploy.md) |
 
+작업 순서는 [backend-tasks.md](backend-tasks.md) 기준
+
 ## 배경
 - `develop` 병합 시 운영 반영 (브랜치 전략 공통)
 - API는 GitOps(Argo CD), RAG Lambda는 컨테이너 이미지 방식
@@ -18,7 +20,7 @@
 - [ ] 테스트 → 이미지 빌드 → ECR `awsome-prod-api` 푸시, 태그는 커밋 해시
 - [ ] 인프라 저장소 `develop` 브랜치의 `gitops/apps/api/values.yaml` → `image.tag` 갱신 커밋
 - [ ] AWS 인증은 OIDC 역할 `awsome-prod-backend-ci` 사용 (Access Key 저장 금지)
-- [ ] `alembic.ini`, `migrations/env.py`, 리비전 파일 `0001`~`0005` 커밋 (파일 확보, 저장소 미반영)
+- [ ] `alembic.ini`, `migrations/env.py`, 리비전 파일 `0001`~`0007` 커밋 (파일 확보, 저장소 미반영)
 - [ ] 첫 리비전에 `CREATE EXTENSION IF NOT EXISTS vector`
 - [ ] 컬럼 삭제·이름 변경은 두 번의 배포로 분리 (Expand-Contract)
 

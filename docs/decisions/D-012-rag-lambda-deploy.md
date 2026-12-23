@@ -75,7 +75,7 @@ flowchart TB
   - [x] `foundation/ecr.tf`에 `rag-lambda` 저장소
   - [x] `foundation/vpc_endpoints.tf`에 S3 게이트웨이 엔드포인트
   - [ ] `runtime/lambda_rag.tf` (`image_uri`는 `ignore_changes`, `vpc_config`는 프라이빗 앱 서브넷 2개 + Lambda 보안 그룹)
-  - [ ] `runtime/security_groups.tf`에 Lambda → RDS 허용
+  - [x] `runtime/security_groups.tf`에 Lambda → RDS 허용
   - [ ] `awsome-prod-backend-ci` 역할에 `lambda:UpdateFunctionCode` (RAG 함수 1개)
 - **백엔드**
   - [ ] Lambda용 Dockerfile, CI 이미지 빌드·푸시·`update-function-code` → [handoff/backend/rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md)

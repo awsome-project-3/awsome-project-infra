@@ -37,7 +37,7 @@
 | 기준 | Terraform | GitOps |
 | --- | --- | --- |
 | 위치 | 클러스터 밖 AWS 리소스 | 클러스터 안 Kubernetes 리소스 |
-| EKS 구성 요소 | 필수 애드온 (vpc-cni, coredns, pod-identity-agent) | 컨트롤러 (ALB 컨트롤러, External Secrets) |
+| EKS 구성 요소 | 필수 애드온 (vpc-cni, kube-proxy, coredns, pod-identity-agent, ebs-csi) | 컨트롤러 (ALB 컨트롤러, External Secrets) |
 | 판단 질문 | 클러스터가 동작하려면 필요한가 | 클러스터가 뜬 뒤 올리는 앱인가 |
 
 ## 3. 결정 근거
@@ -79,3 +79,4 @@
 | 날짜 | 이전 | 변경 | 이유 |
 | --- | --- | --- | --- |
 | 2026-12-23 | S3 콘텐츠·로그 버킷 | S3 콘텐츠 버킷 | 로그 버킷을 사용하는 리소스 없음. [확장 계획](../expansion/README.md#로그-버킷)으로 이동 |
+| 2026-12-23 | 필수 애드온에 디스크 애드온 없음 | `ebs-csi` 추가 | Redis·Prometheus 디스크 생성에 필요 |

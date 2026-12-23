@@ -55,7 +55,7 @@
 ## 4. 영향
 
 - **인프라**
-  - [ ] `runtime/security_groups.tf`에 ALB 보안 그룹 (CloudFront prefix list)
+  - [x] `runtime/security_groups.tf`에 ALB 보안 그룹 (CloudFront prefix list)
   - [x] `foundation/secrets.tf`에 오리진 헤더 비밀값
   - [ ] External Secrets로 `ORIGIN_VERIFY_SECRET` 주입
   - [ ] CloudFront `/api/*` 오리진에 커스텀 헤더 추가 (백엔드 배포 후)
