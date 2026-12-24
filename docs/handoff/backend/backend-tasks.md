@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 상태 | 반영 완료 (룰셋, 태그 갱신 자동화 남음) |
+| 상태 | 반영 완료 (`main` 룰셋 남음) |
 | 대상 | 백엔드 저장소 |
 | 관련 결정 | [D-004](../../decisions/D-004-db-migration.md), [D-007](../../decisions/D-007-branch-strategy.md), [D-011](../../decisions/D-011-domain-and-origin-protection.md), [D-012](../../decisions/D-012-rag-lambda-deploy.md) |
 
@@ -37,7 +37,8 @@
 
 ### 3. GitHub 설정
 - [x] Secrets에 `AWS_DEPLOY_ROLE_ARN` 등록 (계정 ID 포함, Variables 사용 금지). 값은 인프라 담당이 전달
-- [ ] `develop` 룰셋: CI 통과 필수, Squash. `main`: Merge commit
+- [x] `develop` 룰셋: CI 통과 필수, Squash
+- [ ] `main` 룰셋: Merge commit
 
 ### 4. CI (`.github/workflows/ci.yml`, PR)
 - [x] 테스트 실행: pgvector가 있는 PostgreSQL 17 서비스, `TEST_DATABASE_URL` 설정
@@ -46,7 +47,7 @@
 ### 5. 배포 (`.github/workflows/deploy.yml`, `develop` push)
 - [x] OIDC로 `AWS_DEPLOY_ROLE_ARN` 사용 (`permissions: id-token: write`), `mask-aws-account-id: true`
 - [x] 이미지 2종을 아래 규칙으로 ECR에 업로드
-- [ ] 인프라 저장소 이미지 태그 갱신: [D-016](../../decisions/D-016-image-tag-automation.md) 방식으로 추가
+- [x] 인프라 저장소 이미지 태그 갱신: [D-016](../../decisions/D-016-image-tag-automation.md) 방식으로 추가
 
 ## 지켜야 하는 값
 
@@ -70,8 +71,8 @@
 - [x] 인프라 담당에게 커밋 해시 전달 → 첫 배포 진행
 
 ## 협의 필요
-- 이미지 태그 갱신 방식: 인프라 저장소 `develop`은 PR과 승인 1명 필수. 배포 키에 예외 허용 또는 자동 PR 중 선택 (6단계에서 결정)
-- 결정 전까지 인프라 담당이 이미지 태그를 직접 갱신
+- 이미지 태그 갱신 방식: GitHub App으로 자동 변경 ([D-016](../../decisions/D-016-image-tag-automation.md))
+- 자동화가 실패하면 인프라 담당이 이미지 태그를 직접 갱신
 - Lambda 코드 갱신(`update-function-code`)은 8단계에서 함수를 만든 뒤 추가
 - 새 라이브러리 추가 시 고정한 버전 목록도 함께 수정
 
