@@ -70,6 +70,7 @@ flowchart LR
 | --- | --- |
 | EKS 워크로드, 노드 CPU·메모리, 배포 버전, Argo CD | Prometheus |
 | API 요청·지연, LLM 지연, 튜터 응답 구간 | Prometheus (API 지표) |
+| 최근 사용자 질문 50개 (작성자 제외) | DB `tutor_messages` |
 | 가용성, 5xx 오류율, ALB, RDS, Lambda, Bedrock | CloudWatch |
 | LLM 비용과 호출 수, 하네스 차단·오탐, 마이그레이션 버전 | RDS |
 | Redis 메모리, 적중률 | Redis |
