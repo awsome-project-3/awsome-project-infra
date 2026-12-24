@@ -2,7 +2,7 @@
 image:
   registry: "" # Argo CD가 전달 (계정 ID 포함)
   repository: awsome-prod-api
-  tag: 2f4d4870cf729020a43f93af41e9710ac320301f
+  tag: 1927b49b5080856b41c5d7c7bb19725bcc36f100
 
 replicas: 2
 port: 8000 # terraform/runtime의 api_port와 같아야 함
