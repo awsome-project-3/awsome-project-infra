@@ -177,7 +177,7 @@ flowchart LR
 - [x] `.github/workflows/ci.yml`: PR마다 테스트, 마이그레이션, 이미지 빌드 확인
 - [x] `.github/workflows/deploy.yml`: `develop` push 시 이미지 빌드 → ECR 푸시(커밋 해시 태그)
 - [ ] `gitops/apps/api/values.yaml` 이미지 태그 자동 갱신. 그전까지 PR로 직접 변경
-- [ ] 인프라 저장소 태그 갱신 권한 (배포 키 또는 GitHub App 토큰)
+- [ ] 인프라 저장소 태그 갱신 권한: GitHub App ([D-016](decisions/D-016-image-tag-automation.md))
 - [x] 비밀 헤더 검증과 HTTPS 인정 처리 ([전달 문서](handoff/backend/origin-verify-header.md))
 - [x] 룰셋: `develop` Squash
 - [ ] 룰셋: `develop` CI(`verify`, `image`) 통과 필수, `main` Merge commit만 허용

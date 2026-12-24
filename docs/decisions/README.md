@@ -43,6 +43,7 @@
 | --- | --- | --- | --- | --- |
 | [D-005](D-005-frontend-static-deploy.md) | 프론트 정적 배포 | 비공개 S3 + CloudFront, CI 직접 배포 | 🟢 | 인프라, 프론트 |
 | [D-012](D-012-rag-lambda-deploy.md) | RAG Lambda 배포 방식 | 컨테이너 이미지, 설정은 Terraform·코드는 CI | 🟢 | 인프라, 백엔드 |
+| [D-016](D-016-image-tag-automation.md) | 백엔드 병합부터 운영 배포까지 자동화 | 승인은 백엔드 PR에서 1번, 운영 버전은 CI가 자동 기록 | 🟡 | 인프라, 백엔드 |
 
 ### 애플리케이션 연동
 
@@ -70,6 +71,7 @@ flowchart LR
   D013["D-013<br/>계정 공유 기준"]
   D014["D-014<br/>비밀 헤더 전달"]
   D015["D-015<br/>Grafana 보기"]
+  D016["D-016<br/>배포 자동화"]
   D001 --> D007 --> D003
   D001 --> D006
   D001 --> D013
@@ -82,6 +84,7 @@ flowchart LR
   D011 --> D014
   D011 --> D015
   D007 --> D004
+  D007 --> D016
   classDef ops fill:#E6F1FB,stroke:#185FA5,color:#0C447C
   classDef code fill:#EEEDFE,stroke:#534AB7,color:#3C3489
   classDef net fill:#E1F5EE,stroke:#0F6E56,color:#085041
@@ -92,7 +95,7 @@ flowchart LR
   class D002,D003,D008 code
   class D006,D011,D014,D015 net
   class D004,D009 data
-  class D005,D012 deploy
+  class D005,D012,D016 deploy
   class D010 app
 ```
 
@@ -108,7 +111,7 @@ flowchart LR
 | D-004 | 백엔드 | Alembic 파일 커밋 | [rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md) |
 
 ## 미결정 사항
-- 해당 없음
+- D-016: GitHub App 생성과 룰셋 예외 적용 후 결정으로 변경
 
 ## 작성 규칙
 - 파일명 `D-<번호>-<영문-이름>.md`, 결정 1건 = 파일 1개

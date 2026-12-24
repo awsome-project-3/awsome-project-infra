@@ -46,7 +46,7 @@
 ### 5. 배포 (`.github/workflows/deploy.yml`, `develop` push)
 - [x] OIDC로 `AWS_DEPLOY_ROLE_ARN` 사용 (`permissions: id-token: write`), `mask-aws-account-id: true`
 - [x] 이미지 2종을 아래 규칙으로 ECR에 업로드
-- [ ] 인프라 저장소 이미지 태그 갱신: 방식 결정 후 추가 ([협의 필요](#협의-필요))
+- [ ] 인프라 저장소 이미지 태그 갱신: [D-016](../../decisions/D-016-image-tag-automation.md) 방식으로 추가
 
 ## 지켜야 하는 값
 
