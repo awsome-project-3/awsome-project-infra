@@ -255,8 +255,9 @@ flowchart LR
 - [x] `runtime/observability.tf`: CloudWatch 알람 6개
 - [x] API 파드에 CloudWatch 읽기 전용 권한 (`pod_identity.tf`)
 - [x] Grafana 접속 방식 결정: 관리자 로그인 확인 후 백엔드가 읽기 전용으로 중계 ([D-015](decisions/D-015-grafana-access.md))
-- [ ] Grafana·CloudWatch 그래프를 운영 사이트에서 확인
-- [ ] 장애 테스트: API 1대 종료, Redis 종료, API 2대 동시 종료
+- [x] Grafana·CloudWatch 그래프를 운영 사이트에서 확인
+- [x] 장애 테스트: API 1대 종료, Redis 종료, API 2대 동시 종료
+- [ ] 장애 테스트에서 찾은 알람 보완: ALB가 직접 응답한 5xx 포함, 1분보다 짧은 알람 이력 표시
 - [x] 백엔드·프론트 연동: [전달 문서](handoff/backend/admin-monitoring.md)
 - 시간이 부족하면 8단계보다 먼저 진행. AI 튜터는 Lambda 없이 동작
 
@@ -270,5 +271,5 @@ flowchart LR
 - n8n 알림, OTel 추적, `vision_alerts`: [확장 계획](expansion/README.md#알림과-추적)
 
 **완료 확인**
-- [ ] Grafana 대시보드 표시, 관리자 시스템 상태 화면에 실제 값 표시
+- [x] Grafana 대시보드 표시, 관리자 시스템 상태 화면에 실제 값 표시
 - [ ] PR plan 코멘트, develop 병합 시 자동 apply

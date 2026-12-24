@@ -94,6 +94,8 @@ grafana:
       org_role: Viewer
     live:
       max_connections: 0 # 실시간 연결(WebSocket)은 중계하지 않음
+  serviceMonitor:
+    path: /api/admin/grafana/metrics # 위의 경로에 맞춘 Grafana 자체 지표 주소
   sidecar:
     # 위의 경로가 붙은 주소로 설정을 다시 읽음
     dashboards:
