@@ -141,7 +141,7 @@ VPC `10.42.0.0/16`, AZ 2개. AZ-a는 `ap-northeast-2a`, AZ-b는 `ap-northeast-2c
 | 대상 | 흐름 |
 | --- | --- |
 | 인프라 | `feature/*` PR → plan → `develop` 병합 → apply |
-| 백엔드 API | `develop` 병합 → 테스트 → 이미지 빌드 → ECR 푸시 → 인프라 저장소 `image.tag` 갱신 → Argo CD → 마이그레이션 Job → 롤링 업데이트. 태그 갱신은 당분간 PR로 직접 변경 |
+| 백엔드 API | `develop` 병합 → 테스트 → 이미지 빌드 → ECR 푸시 → 인프라 저장소 `image.tag` 갱신 → Argo CD → 마이그레이션 Job → 롤링 업데이트. 태그 갱신은 백엔드 CI가 자동 실행 ([D-016](decisions/D-016-image-tag-automation.md)) |
 | RAG Lambda | `develop` 병합 → Lambda 이미지 빌드 → ECR 푸시 → `aws lambda update-function-code` |
 | 프론트 | `develop` 병합 → 빌드 → S3 sync → `/index.html` 무효화 |
 

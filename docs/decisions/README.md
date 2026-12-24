@@ -43,7 +43,7 @@
 | --- | --- | --- | --- | --- |
 | [D-005](D-005-frontend-static-deploy.md) | 프론트 정적 배포 | 비공개 S3 + CloudFront, CI 직접 배포 | 🟢 | 인프라, 프론트 |
 | [D-012](D-012-rag-lambda-deploy.md) | RAG Lambda 배포 방식 | 컨테이너 이미지, 설정은 Terraform·코드는 CI | 🟢 | 인프라, 백엔드 |
-| [D-016](D-016-image-tag-automation.md) | 백엔드 병합부터 운영 배포까지 자동화 | 승인은 백엔드 PR에서 1번, 운영 버전은 CI가 자동 기록 | 🟡 | 인프라, 백엔드 |
+| [D-016](D-016-image-tag-automation.md) | 백엔드 병합부터 운영 배포까지 자동화 | 승인은 백엔드 PR에서 1번, 운영 버전은 CI가 자동 기록 | 🟢 | 인프라, 백엔드 |
 
 ### 애플리케이션 연동
 
@@ -111,7 +111,7 @@ flowchart LR
 | D-004 | 백엔드 | Alembic 파일 커밋 | [rag-lambda-and-ci.md](../handoff/backend/rag-lambda-and-ci.md) |
 
 ## 미결정 사항
-- D-016: GitHub App 생성과 룰셋 예외 적용 후 결정으로 변경
+- 해당 없음
 
 ## 작성 규칙
 - 파일명 `D-<번호>-<영문-이름>.md`, 결정 1건 = 파일 1개
